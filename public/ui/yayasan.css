@@ -1,0 +1,33 @@
+.foundation main{margin:0}.foundation .wrap{max-width:1450px}.foundation .brand{margin:0}.badge{border-radius:16px;padding:5px 11px;background:#ddf6ed;color:#006354;font-weight:700}.period label{margin:0;flex:1}.period{align-items:end;padding:15px 22px}.period a{padding:11px}.period select,.period input{height:40px;width:100%}.foundation .metric strong{overflow-wrap:anywhere}.line{margin-top:19px}.line progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#008976}.sum td{background:#e7f7f1;font-weight:750;color:#075449}.note{margin:16px 23px;font-size:12px}.foundation td:not(:first-child),.foundation th:not(:first-child){text-align:right}
+@media(max-width:760px){.foundation .brand{font-size:16px;gap:5px}.brand svg{width:29px}.badge{font-size:10px}.desktop{display:none}.foundation header button{padding:6px}.period{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.period label:first-child{grid-column:1/-1}.foundation .metric strong{font-size:17px}.foundation .metric:first-child strong{font-size:24px}}
+@media print{.period,button,.btn,header{display:none!important}.foundation table{font-size:10px}}
+.foundation .wrap{max-width:1340px;padding-top:22px}
+.foundation header,.topnav{padding-inline:max(4vw,calc(50% - 630px))}
+.topnav{display:flex;gap:8px;align-items:center;background:#ffffff82;overflow:auto;scrollbar-width:thin;padding-block:9px}
+.topnav a{display:flex;gap:9px;align-items:center;padding:11px 16px;border-radius:12px;white-space:nowrap;color:#344f63;transition:.22s}
+.topnav a:hover{background:white}.topnav a[aria-current]{color:white;background:linear-gradient(120deg,#07314b,#007b77);box-shadow:0 4px 10px #0964611c}
+.hero{border-radius:24px;display:flex;align-items:center;justify-content:space-between;color:white;padding:26px 32px;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 128%,#0ab69a,transparent 58%),linear-gradient(108deg,#081d3a,#064357 64%,#146683);box-shadow:0 12px 34px #06364517}
+.hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse 65% 300% at 120% 214%,transparent 0 16px,#aafff524 17px,transparent 18px);mask-image:linear-gradient(90deg,transparent 22%,#000)}
+.hero>*{position:relative}.hero h1{margin:6px 0;font-size:clamp(24px,2.5vw,32px);color:white;letter-spacing:-1.1px}.hero p{margin:0;color:#cae8eb}
+.kicker{font-size:10px;letter-spacing:1.6px;color:#9ff5de;font-weight:750}
+.kicker span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62f5bc;box-shadow:0 0 0 4px #69f4c21c;margin:0 5px 1px 2px}
+body.foundation .hero :is(button,.btn,.ghost){background:#ffffff20;border:1px solid #ffffff60;backdrop-filter:blur(14px);color:white;min-height:43px}
+body.foundation .hero :is(button,.btn):hover{background:#ffffff38}
+.foundation .period{margin:16px 0}
+.foundation .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.foundation .metric{min-width:0;grid-column:auto;transition:transform .22s;color:#213c51}
+.foundation .metric:hover{transform:translateY(-3px)}
+.foundation .metric strong{font-size:clamp(20px,1.8vw,28px)}
+.foundation .metric:nth-child(2) i{background:#e8ebff;color:#5163bb}
+.foundation .metric:nth-child(3) i{background:#d9f6f0;color:#027464}
+.foundation .metric:last-child i{background:#ffebdf;color:#c0572b}
+.line{display:block;color:#263e55}
+.line progress{appearance:none;border:none;background:#eff3f7;border-radius:6px}
+.line progress::-webkit-progress-bar{background:#eef3f7;border-radius:6px}
+.line progress::-webkit-progress-value{background:linear-gradient(90deg,#007777,#2ec9b4);border-radius:6px}
+.summaryline{display:flex;justify-content:space-between;background:#def6ef;color:#005949;border-radius:18px;align-items:center;padding:17px 22px;gap:10px;flex-wrap:wrap}
+.summaryline strong{font-size:21px}
+.foundation .latest{margin-top:18px}
+@media(max-width:980px){.foundation .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.foundation .stats{gap:9px}.foundation .metric{padding:13px 10px}.foundation .metric .row{font-size:11px;gap:5px}.foundation .metric .row>.ico{display:none}.foundation .metric strong,.foundation .metric:first-child strong{font-size:clamp(14px,4vw,20px);letter-spacing:-.5px}.foundation .metric small{font-size:10px}.foundation .hero{padding:20px}.topnav a{padding:10px}.foundation .period{padding:14px}.foundation .metric i{width:27px;height:27px}.foundation .period button{min-height:44px}}
+@media print{.topnav,.hero .row{display:none}.foundation .hero *,.foundation .metric *{color:black!important}.foundation .hero,.foundation .metric{background:white!important}.foundation .scroll{overflow:visible}.foundation .wrap{padding:0}}

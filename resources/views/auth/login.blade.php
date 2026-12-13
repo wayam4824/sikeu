@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIKEU · Portal Yayasan</title><link rel="stylesheet" href="/ui/portal.css"><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
+<body class="gate"><main class="portal"><section class="intro"><x-brand/>
+<h1>Keuangan pendidikan<br><span>dalam satu portal.</span></h1>
+<div class="tags"><span>TK</span><span>SD</span><span>SMK</span><span>Kampus</span></div>
+@include('auth.art')
+</section>
+<section class="panel"><div class="stamp"><x-i n="landmark"/></div>
+@isset($p)
+<h1>{{ $p->status==='Sah'?'Kuitansi sah':'Kuitansi tidak berlaku' }}</h1><p>{{ $p->nomor }} · {{ $p->tanggal }}</p><h2>Rp {{ number_format($p->nominal,0,',','.') }}</h2>
+@elseif(isset($otp))
+<h1>Verifikasi email</h1><p>Masukkan enam digit kode dari email Anda dalam lima menit.</p>
+@if($errors->any())<p class="error">{{ $errors->first() }}</p>@endif
+<form method="post">@csrf<label for="kode">Kode verifikasi</label><input id="kode" type="text" inputmode="numeric" name="kode" required maxlength="6" autocomplete="one-time-code"><button class="submit">Verifikasi</button></form>
+@else
+<h1>Selamat datang</h1><p>Masuk dengan akun yayasan atau admin unit.</p>
+@if($errors->any())<p role="alert" class="error">{{ $errors->first() }}</p>@endif
+<form method="post" action="/login">@csrf
+<label for="email">Alamat email</label><div class="field"><svg class="ico" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M3 6l9 7 9-7"/></svg><input id="email" type="email" name="email" autocomplete="username" value="{{ old('email') }}" required placeholder="nama@yayasan.sch.id"></div>
+<label for="password">Kata sandi</label><div class="field"><x-i n="lock-keyhole"/><input id="password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan kata sandi"></div>
+<button class="submit" type="submit">Masuk ke portal <x-i n="arrow-up-right"/></button></form>
+<div class="hint"><x-i n="shield-check"/>Akses khusus pengelola yayasan dan unit</div>
+@endisset
+</section></main></body></html>

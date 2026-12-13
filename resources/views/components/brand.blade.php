@@ -1,0 +1,1 @@
+<a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#008679"/><path d="M8 15 20 8l12 7-12 7z" fill="white"/><path d="m9 21 11 6 11-6M9 27l11 6 11-6" stroke="#8cf1d2" stroke-width="3.2" stroke-linejoin="round"/></svg>SIKEU</a>

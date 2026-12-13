@@ -1,0 +1,1 @@
+<section class="card"><h2>Akses cepat</h2><div class="row quick">@foreach(\App\Catalog::TABLES as $key=>$def) @if($key!=='kampus'&&\App\Catalog::can($key))<a class="btn ghost" href="/m/{{ $key }}">{{ \App\Unit::text($def[0]) }} →</a>@endif @endforeach</div></section>

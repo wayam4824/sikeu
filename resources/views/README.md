@@ -1,0 +1,6 @@
+# Tampilan SIKEU
+
+- yayasan memuat dashboard laporan, cetak dan formulir lima peran.
+- admin memuat menu dan halaman bersama untuk Admin TK, Admin SD, Admin SMK dan Admin Kampus. Data mengikuti unit akun.
+- shared memuat komponen yang digunakan kembali. layouts memuat kerangka halaman.
+- auth memuat login. documents memuat cetak dokumen.

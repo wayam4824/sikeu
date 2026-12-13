@@ -1,0 +1,21 @@
+.password-box{display:block;position:relative;width:100%}
+.password-box input{width:100%;padding-right:48px!important;margin:0}
+.password-box button.reveal,.password-box button.reveal:hover{position:absolute;top:50%;right:2px;transform:translateY(-50%);background:transparent;color:#52677c;width:44px;height:44px;min-height:0;border:0;padding:0;margin:0;box-shadow:none;display:grid;place-items:center;cursor:pointer}
+.password-box button.reveal:hover{color:#007367}
+.password-box .ico{width:20px;height:20px}
+body:not(.gate){background:radial-gradient(70% 480px at 13% 0,#c9f3ecaa,transparent),radial-gradient(60% 520px at 91% 5%,#dadfffa6,transparent),#f1f6f9;background-attachment:fixed}
+body:not(.gate) header{background:#ffffffac;backdrop-filter:blur(22px);border-bottom:1px solid #ffffffdd}
+body:not(.gate) .card:not(.metric:first-child),body:not(.gate) dialog{background:rgba(255,255,255,.86);border:1px solid white;box-shadow:0 9px 30px #163f6010,0 1px 3px #193b5310;backdrop-filter:blur(18px)}
+body:not(.gate) dialog{background:#f9fcfff5}
+body:not(.gate) dialog::backdrop{background:#061b32a1;backdrop-filter:blur(6px)}
+body:not(.gate) button:not([class]),body:not(.gate) .btn:not(.ghost){background:linear-gradient(115deg,#006d68,#008674);color:white}
+body:not(.gate) .metric:first-child{background:radial-gradient(90% 170% at 100% 100%,#1aaf9c,transparent),linear-gradient(120deg,#052940,#006c6d);color:white}
+body:not(.gate) .metric:first-child :is(small,strong){color:white}
+body:not(.gate) aside{background:linear-gradient(164deg,#092940,#093341 53%,#07565a);color:white}
+body aside :is(.brand,summary,.nav,.school){color:#e3f5fa}
+body aside :is(.nav:hover,.nav.on,summary:hover){background:#ffffff1f;color:white}
+body aside :is(small,.ico){color:#a3d6d8}
+body aside .sidefoot{background:transparent}
+body aside .school{background:#ffffff0c;border-color:#ffffff21}
+:focus-visible{outline:3px solid #29b5a8;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
