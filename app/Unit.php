@@ -9,10 +9,11 @@ final class Unit
 {
     const NAMES = [1 => 'Kampus', 2 => 'TK', 3 => 'SD', 4 => 'SMK'];
 
-    const ACCESS = ['yayasan'=>'Yayasan','tk'=>'Admin TK','sd'=>'Admin SD','smk'=>'Admin SMK','kampus'=>'Admin Kampus'];
+    const ACCESS = ['yayasan' => 'Yayasan', 'tk' => 'Admin TK', 'sd' => 'Admin SD', 'smk' => 'Admin SMK', 'kampus' => 'Admin Kampus'];
 
-    public static function allowed($u):bool{
-      return $u && $u->aktif==='Ya' && (($u->role==='yayasan' && $u->unit_id===null) || ($u->role==='admin' && isset(self::NAMES[$u->unit_id])));
+    public static function allowed($u): bool
+    {
+        return $u && $u->aktif === 'Ya' && (($u->role === 'yayasan' && $u->unit_id === null) || (in_array($u->role, ['admin', 'orang_tua'], true) && isset(self::NAMES[$u->unit_id])));
     }
 
     private static ?int $job = null;
@@ -23,7 +24,7 @@ final class Unit
             return self::$job;
         }
         $u = auth()->user();
-        abort_unless($u && $u->aktif === 'Ya' && $u->role === 'admin' && isset(self::NAMES[$u->unit_id]), 403);
+        abort_unless($u && $u->aktif === 'Ya' && in_array($u->role, ['admin', 'orang_tua'], true) && isset(self::NAMES[$u->unit_id]), 403);
 
         return (int) $u->unit_id;
     }
@@ -47,6 +48,13 @@ final class Unit
         $words = explode(' ', $table);
 
         return DB::table($table)->where(end($words).'.unit_id', self::id());
+    }
+
+    public static function children()
+    {
+        abort_unless(auth()->user()->role === 'orang_tua', 403);
+
+        return self::table('wali')->where('akun_id', auth()->id())->select('mahasiswa_id');
     }
 
     public static function name(): string

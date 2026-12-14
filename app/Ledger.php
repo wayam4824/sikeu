@@ -18,7 +18,7 @@ class Ledger
 
     public static function requireAdmin()
     {
-        abort_unless(auth()->user()->role==='admin' && Unit::id()>0, 403);
+        abort_unless(auth()->user()->role === 'admin' && Unit::id() > 0, 403);
     }
 
     public static function lock($table, $id)
@@ -165,8 +165,11 @@ class Ledger
 
     public static function pay($data, $file = null)
     {
-        $cash = $file===null;
-        self::requireAdmin();
+        $cash = $file === null;
+        $parent = auth()->user()->role === 'orang_tua';
+        if (! $parent || $cash) {
+            self::requireAdmin();
+        }
         self::open();
         if (! $cash) {
             self::check(Unit::table('rekening')->where('id', $data['rekening_id'])->exists(), 'Rekening di luar unit.');
@@ -178,7 +181,11 @@ class Ledger
         $student = null;
         foreach ($alloc as $id => $value) {
             self::check(is_numeric($id) && (string) (int) $id === (string) $id, 'ID tagihan tidak valid.');
-            $b = Catalog::scope('tagihan')->lockForUpdate()->find($id);
+            $b = ($parent ? Unit::table('tagihan')->whereIn('mahasiswa_id', Unit::children()) : Catalog::scope('tagihan'))->lockForUpdate()->find($id);
+            if ($parent) {
+                abort_unless($b, 403);
+                self::check(! Unit::table('alokasi')->where('tagihan_id', $id)->whereIn('pembayaran_id', Unit::table('pembayaran')->where('status', 'Menunggu')->select('id'))->lockForUpdate()->exists(), 'Bukti sebelumnya masih diperiksa.');
+            }
             self::check($b && $value > 0 && $value <= $b->sisa && (! $student || $student == $b->mahasiswa_id), 'Periksa saldo dan pilih satu mahasiswa.');
             $student = $b->mahasiswa_id;
         }

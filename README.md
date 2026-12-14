@@ -1,5 +1,9 @@
 # Fintraya - Financial Information System Triatma Surya Jaya
 
+## Portal orang tua dan penerimaan SD
+
+Baca [PANDUAN-REVISI.md](PANDUAN-REVISI.md) untuk pembuatan akun, migrasi awal Excel dan pemeriksaan saldo.
+
 ## Pembaruan nama untuk instalasi yang sudah berjalan
 
 Gunakan APP_NAME=Fintraya pada .env atau Variables web dan scheduler Railway. Pertahankan APP_KEY, DB_DATABASE, koneksi database, domain, volume, nama service dan repo yang sudah digunakan. Nama folder dan service dalam contoh hanya untuk instalasi baru. Tidak perlu impor SQL, seeding atau migrasi untuk mengganti nama. Setelah mengganti kode, jalankan php artisan optimize:clear di Laragon atau deploy ulang di Railway. Login kembali bila sesi berubah.
@@ -21,7 +25,7 @@ Cadangkan aplikasi dan data. Ganti kode dengan versi ini, pertahankan .env, APP_
 Di ponsel, geser menu di bawah nama aplikasi untuk melihat semua halaman. Pilihan unit tetap saat berpindah halaman. Filter bulan dan tahun berlaku pada penerimaan dan pembayaran gaji. Tekan ikon mata untuk memeriksa sandi sebelum masuk. Gambar pratinjau desktop dan ponsel tersedia di folder preview.
 
 
-Satu aplikasi Laravel 12 dan satu database untuk empat unit. Setiap akun operasional terikat ke satu unit dengan email unik di seluruh sistem. Admin unit hanya dapat menambah dan mengedit sesama admin di unit sendiri. Yayasan memiliki tombol Tambah Akun untuk kelima peran. Gunakan email berbeda jika satu orang bertugas di dua unit. NIS/NIM dan NIP boleh sama antarunit. Sekolah menggunakan kelas dan NIS. Kolom internal prodi dan nim tetap digunakan untuk kompatibilitas impor.
+Satu aplikasi Laravel 12 dan satu database untuk empat unit. Setiap akun operasional terikat ke satu unit dengan email unik di seluruh sistem. Admin unit mengelola orang tua dan sesama admin di unit sendiri. Yayasan memiliki tombol Tambah Akun untuk kelima peran. Gunakan email berbeda jika satu orang bertugas di dua unit. NIS/NIM dan NIP boleh sama antarunit. Sekolah menggunakan kelas dan NIS. Kolom internal prodi dan nim tetap digunakan untuk kompatibilitas impor.
 
 Untuk transaksi keuangan, yayasan hanya membaca, mencetak dan mengunduh rekap Excel/PDF. Gunakan filter unit, tahun dan bulan. Penerimaan berdasarkan tanggal pembayaran sah, gaji bersih berdasarkan tanggal gaji dibayar. Sisa tagihan dan tunggakan adalah posisi terkini seluruh periode, termasuk saat membuka laporan tahun lalu. Tunggakan sudah termasuk dalam sisa tagihan. Laporan ini tidak mencakup seluruh pengeluaran atau neraca.
 
@@ -97,9 +101,9 @@ Perintah migrate --seed di atas mengisi data contoh hanya untuk database lokal t
 
 Lalu jalankan php artisan serve. Jika vendor perlu dibangun ulang, gunakan composer install --no-dev --optimize-autoloader dan composer check-platform-reqs. Jangan mengubah APP_KEY saat memperbarui instalasi aktif. Gunakan php artisan migrate untuk pembaruan setelah membuat cadangan.
 
-## 3. Alur kerja lima peran
+## 3. Alur kerja pengelola dan orang tua
 
-Yayasan membuka laporan dan membuat akun. Admin TK, Admin SD, Admin SMK serta Admin Kampus mengelola seluruh kegiatan dalam unit masing-masing. Login mandiri siswa, wali dan pegawai tidak tersedia dalam versi ini. Data siswa dan pegawai dikelola tanpa akun pribadi.
+Yayasan membuka laporan dan membuat akun. Admin TK, Admin SD, Admin SMK serta Admin Kampus mengelola seluruh kegiatan dalam unit masing-masing. Orang tua masuk dengan akun yang disiapkan admin unit di menu Orang tua. Akun siswa dan pegawai tidak digunakan untuk login. Data siswa dan pegawai dikelola tanpa akun pribadi.
 
 1. Lengkapi profil unit, rekening, kelas/prodi, periode, siswa, jenis biaya dan tarif. Buat jadwal lalu pilih Terbitkan.
 2. Di Pembayaran buka loket, cari peserta didik dan pilih metode. Untuk tunai buka sesi kas terlebih dahulu. Untuk transfer pilih rekening terdaftar dan unggah bukti. Catat mutasi sesuai referensi dan nominal sebelum memverifikasi. Bagikan kuitansi kepada pembayar.

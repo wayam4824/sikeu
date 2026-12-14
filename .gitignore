@@ -31,3 +31,8 @@ Thumbs.db
 *.zip
 /preview/
 /Railway-Variables.txt
+
+# Lindungi data siswa asli
+*.xlsm
+*.xlsx
+!contoh-impor/*.xlsx

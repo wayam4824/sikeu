@@ -37,3 +37,12 @@ input::placeholder{color:#728395}
 .mobile-title{display:none}
 @media(min-width:821px){.intro h1{font-size:clamp(26px,3vw,39px);line-height:1.22}.intro h1 span{font-size:1.3em}}
 @media(max-width:820px){.mobile-title{display:block;font-size:15px;line-height:1.5;color:#cafdf0;margin:9px 0 0}}
+
+.djago{margin-top:24px;line-height:1.55;color:#f2fffb;font-size:clamp(15px,1.32vw,20px)}
+.djago div{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:#d2e9ee;margin-top:8px}
+.djago b{color:#75fcd1;font-size:16px}
+.intro .art{max-height:250px}
+@media(max-width:820px){.djago{margin-top:15px}.djago div{justify-content:center;gap:4px 9px;font-size:11px}.djago b{font-size:13px}.gate .portal{padding-top:22px;gap:24px}}
+.djago .culture{border-right:1px solid #92e5d982;padding-right:13px;color:#a9e8e3;font-weight:600}
+.djago div{align-items:baseline;gap:6px 12px}
+@media(max-width:1100px){.djago .culture{width:100%;border:0;padding:0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}.djago div{gap:3px 8px}}

@@ -13,7 +13,7 @@ if (getenv('DB_CONNECTION') || getenv('DB_URL') || getenv('APP_ENV')) {
 if (PHP_VERSION_ID < 80300) {
     exit("Gunakan PHP 8.3 atau 8.4.\n");
 }
-foreach (['pdo_sqlite', 'mbstring', 'fileinfo', 'xmlreader', 'xmlwriter', 'dom', 'zip', 'openssl', 'gd'] as $ext) {
+foreach (['pdo_sqlite', 'mbstring', 'fileinfo', 'xmlreader', 'simplexml', 'xmlwriter', 'dom', 'zip', 'openssl', 'gd'] as $ext) {
     if (! extension_loaded($ext)) {
         exit("Aktifkan ekstensi PHP $ext lalu ulangi.\n");
     }

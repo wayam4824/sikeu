@@ -80,66 +80,79 @@ class Foundation extends Controller
         $rp = fn ($amount) => 'Rp '.number_format($amount, 0, ',', '.');
         $data = compact('u', 'rows', 'types', 'units', 'year', 'month', 'period', 'scope', 'selected', 'today', 'desc', 'rp', 'axis', 'in', 'out', 'total');
         if ($r->export === 'pdf') {
-            return Reports::pdf($filename,view('yayasan.print',$data)->render(),true);
+            return Reports::pdf($filename, view('yayasan.print', $data)->render(), true);
         }
 
-        $tab=$r->input('halaman','ringkasan');
-        $navigation=[
-         'ringkasan'=>['Ringkasan','layout-dashboard'],
-         'unit'=>['Unit pendidikan','building-2'],
-         'penerimaan'=>['Penerimaan','wallet'],
-         'piutang'=>['Tunggakan','calendar-clock'],
-         'gaji'=>['Penggajian','banknote'],
-         'laporan'=>['Laporan','chart-column'],
-         'akun'=>['Akun','users-round']
+        $tab = $r->input('halaman', 'ringkasan');
+        $navigation = [
+            'ringkasan' => ['Ringkasan', 'layout-dashboard'],
+            'unit' => ['Unit pendidikan', 'building-2'],
+            'penerimaan' => ['Penerimaan', 'wallet'],
+            'piutang' => ['Tunggakan', 'calendar-clock'],
+            'gaji' => ['Penggajian', 'banknote'],
+            'laporan' => ['Laporan', 'chart-column'],
+            'akun' => ['Akun', 'users-round'],
         ];
-        abort_unless(is_string($tab)&&isset($navigation[$tab]),404);
-        $ids=$units->keys()->all();
-        $detail=collect();$labels=[];$pager=null;
-        $info=$scope.' · '.$period;
-        if($tab==='unit'){
-            $info='Kondisi operasional per '.$today;
-            $labels=['Unit','Peserta aktif','Pegawai aktif','Transfer menunggu','Gaji belum selesai'];
-            foreach($units as $id=>$unit){
-                $q=fn($table)=>DB::table($table)->where('unit_id',$id);
-                $detail[]=[$unit,$q('mahasiswa')->where('status','Aktif')->count(),$q('pegawai')->where('masuk','<=',today()->toDateString())->where(fn($p)=>$p->whereNull('keluar')->orWhere('keluar','>',today()->toDateString()))->count(),$q('pembayaran')->where('metode','Transfer')->where('status','Menunggu')->count(),$q('penggajian')->whereNotIn('status',['Dibayar','Dibatalkan'])->count()];
+        abort_unless(is_string($tab) && isset($navigation[$tab]), 404);
+        $ids = $units->keys()->all();
+        $detail = collect();
+        $labels = [];
+        $pager = null;
+        $info = $scope.' · '.$period;
+        if ($tab === 'unit') {
+            $info = 'Kondisi operasional per '.$today;
+            $labels = ['Unit', 'Peserta aktif', 'Pegawai aktif', 'Transfer menunggu', 'Gaji belum selesai'];
+            foreach ($units as $id => $unit) {
+                $q = fn ($table) => DB::table($table)->where('unit_id', $id);
+                $detail[] = [$unit, $q('mahasiswa')->where('status', 'Aktif')->count(), $q('pegawai')->where('masuk', '<=', today()->toDateString())->where(fn ($p) => $p->whereNull('keluar')->orWhere('keluar', '>', today()->toDateString()))->count(), $q('pembayaran')->where('metode', 'Transfer')->where('status', 'Menunggu')->count(), $q('penggajian')->whereNotIn('status', ['Dibayar', 'Dibatalkan'])->count()];
             }
         }
-        if($tab==='piutang'){
-            $labels=['Unit','Belum lewat tempo','1–30 hari','31–60 hari','61–90 hari','> 90 hari','Total menunggak'];
-            $info='Saldo seluruh periode per '.$today.' · Umur dihitung dari jatuh tempo cicilan.';
-            foreach($units as $id=>$unit){
-                $buckets=[0,0,0,0,0];
-                foreach(DB::table('cicilan')->where('unit_id',$id)->whereColumn('nominal','>','dibayar')->selectRaw('tempo, sum(nominal - dibayar) as sisa')->groupBy('tempo')->get() as $v){
-                    $age=Carbon::parse($v->tempo)->diffInDays(today(),false);
-                    $k=match(true){$age<=0=>0,$age<=30=>1,$age<=60=>2,$age<=90=>3,default=>4};
-                    $buckets[$k]+=(int)$v->sisa;
+        if ($tab === 'piutang') {
+            $labels = ['Unit', 'Belum lewat tempo', '1–30 hari', '31–60 hari', '61–90 hari', '> 90 hari', 'Total menunggak'];
+            $info = 'Saldo seluruh periode per '.$today.' · Umur dihitung dari jatuh tempo cicilan.';
+            foreach ($units as $id => $unit) {
+                $buckets = [0, 0, 0, 0, 0];
+                foreach (DB::table('cicilan')->where('unit_id', $id)->whereColumn('nominal', '>', 'dibayar')->selectRaw('tempo, sum(nominal - dibayar) as sisa')->groupBy('tempo')->get() as $v) {
+                    $age = Carbon::parse($v->tempo)->diffInDays(today(), false);
+                    $k = match (true) {
+                        $age <= 0 => 0,$age <= 30 => 1,$age <= 60 => 2,$age <= 90 => 3,default => 4
+                    };
+                    $buckets[$k] += (int) $v->sisa;
                 }
-                $detail[]=[$unit,...array_map($rp,$buckets),$rp(array_sum($buckets)-$buckets[0])];
+                $detail[] = [$unit, ...array_map($rp, $buckets), $rp(array_sum($buckets) - $buckets[0])];
             }
         }
-        if($tab==='penerimaan'){
-            $labels=['Unit','Tanggal','Kuitansi','Metode','Nominal'];
-            $info.=' · Pembayaran sah';
-            $pager=DB::table('pembayaran')->whereIn('unit_id',$ids)->where('status','Sah')->whereBetween('tanggal',$range)->orderByDesc('tanggal')->orderByDesc('id')->paginate(15,['unit_id','tanggal','nomor','metode','nominal'])->withQueryString();
-            foreach($pager as $v)$detail[]=[$units[$v->unit_id],Carbon::parse($v->tanggal)->format('d/m/Y'),$v->nomor,$v->metode,$rp($v->nominal)];
+        if ($tab === 'penerimaan') {
+            $labels = ['Unit', 'Tanggal', 'Kuitansi', 'Metode', 'Nominal'];
+            $info .= ' · Pembayaran sah';
+            $pager = DB::table('pembayaran')->whereIn('unit_id', $ids)->where('status', 'Sah')->whereBetween('tanggal', $range)->orderByDesc('tanggal')->orderByDesc('id')->paginate(15, ['unit_id', 'tanggal', 'nomor', 'metode', 'nominal'])->withQueryString();
+            foreach ($pager as $v) {
+                $detail[] = [$units[$v->unit_id], Carbon::parse($v->tanggal)->format('d/m/Y'), $v->nomor, $v->metode, $rp($v->nominal)];
+            }
         }
-        if($tab==='gaji'){
-            $labels=['Unit','Periode gaji','Dibayar','Gaji kotor','Potongan','Gaji bersih'];
-            $info.=' · Berdasarkan tanggal pembayaran';
-            $pager=DB::table('penggajian')->whereIn('unit_id',$ids)->where('status','Dibayar')->whereBetween('tanggal',$range)->orderByDesc('tanggal')->orderByDesc('id')->paginate(15,['unit_id','bulan','tanggal','bruto','potongan','neto'])->withQueryString();
-            foreach($pager as $v)$detail[]=[$units[$v->unit_id],$v->bulan,Carbon::parse($v->tanggal)->format('d/m/Y'),$rp($v->bruto),$rp($v->potongan),$rp($v->neto)];
+        if ($tab === 'gaji') {
+            $labels = ['Unit', 'Periode gaji', 'Dibayar', 'Gaji kotor', 'Potongan', 'Gaji bersih'];
+            $info .= ' · Berdasarkan tanggal pembayaran';
+            $pager = DB::table('penggajian')->whereIn('unit_id', $ids)->where('status', 'Dibayar')->whereBetween('tanggal', $range)->orderByDesc('tanggal')->orderByDesc('id')->paginate(15, ['unit_id', 'bulan', 'tanggal', 'bruto', 'potongan', 'neto'])->withQueryString();
+            foreach ($pager as $v) {
+                $detail[] = [$units[$v->unit_id], $v->bulan, Carbon::parse($v->tanggal)->format('d/m/Y'), $rp($v->bruto), $rp($v->potongan), $rp($v->neto)];
+            }
         }
-        if($tab==='akun'){
-            $labels=['Peran','Nama','Email','Status'];
-            $info='Daftar akun yayasan dan admin unit';
-            $pager=DB::table('users')->where(function($q)use($ids,$selected){
-                $q->where(fn($a)=>$a->whereIn('unit_id',$ids)->where('role','admin'));
-                if(!$selected)$q->orWhere(fn($a)=>$a->whereNull('unit_id')->where('role','yayasan'));
-            })->orderByDesc('id')->paginate(15,['name','email','unit_id','aktif'])->withQueryString();
-            foreach($pager as $v)$detail[]=[$v->unit_id?'Admin '.$units[$v->unit_id]:'Yayasan',$v->name,$v->email,$v->aktif==='Ya'?'Aktif':'Nonaktif'];
+        if ($tab === 'akun') {
+            $labels = ['Peran', 'Nama', 'Email', 'Status'];
+            $info = 'Akun yayasan, admin dan orang tua per unit';
+            $pager = DB::table('users')->where(function ($q) use ($ids, $selected) {
+                $q->where(fn ($a) => $a->whereIn('unit_id', $ids)->whereIn('role', ['admin', 'orang_tua']));
+                if (! $selected) {
+                    $q->orWhere(fn ($a) => $a->whereNull('unit_id')->where('role', 'yayasan'));
+                }
+            })->orderByDesc('id')->paginate(15, ['name', 'email', 'unit_id', 'aktif', 'role'])->withQueryString();
+            foreach ($pager as $v) {
+                $detail[] = [$v->unit_id ? ($v->role === 'admin' ? 'Admin ' : 'Orang tua ').$units[$v->unit_id] : 'Yayasan', $v->name, $v->email, $v->aktif === 'Ya' ? 'Aktif' : 'Nonaktif'];
+            }
         }
-        $data+=compact('navigation','tab','info','labels','detail','pager');
+        $data += compact('navigation','tab','info','labels','detail','pager');
+
         return view('yayasan.dashboard',$data);
     }
 }

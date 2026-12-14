@@ -25,12 +25,17 @@ class Campus extends Controller
     public function page(Request $r, $t = 'home')
     {
         $u = $r->user();
-        if (!Unit::allowed($u)) {
+        if (! Unit::allowed($u)) {
             auth()->logout();
             abort(403);
         }
         $r->validate(['dari' => 'nullable|date_format:Y-m-d', 'sampai' => 'nullable|date_format:Y-m-d', 'export' => 'nullable|in:xlsx,pdf']);
         $role = $u->role;
+        if ($role === 'orang_tua') {
+            abort_unless($r->is('/'), 403);
+
+            return app(Family::class)->portal($r);
+        }
         if ($role === 'yayasan' && $t === 'home') {
             return app(Foundation::class)->index($r);
         }
@@ -101,7 +106,11 @@ class Campus extends Controller
                 $rows = $rows->map(function ($v) use ($fields) {
                     $row = ['id' => $v->id];
                     foreach ($fields as $k => $type) {
-                        if($k==='role'){$row[$k]='Admin '.Unit::name();continue;}
+                        if ($k === 'role') {
+                            $row[$k] = 'Admin '.Unit::name();
+
+                            continue;
+                        }
                         $row[$k] = str_contains($type, '@') ? C::ref(ltrim($type, '!?@'), $v->$k) : $v->$k;
                     }
 
@@ -128,7 +137,10 @@ class Campus extends Controller
 
     public function act(Request $r, $t)
     {
-        abort_unless(Unit::allowed($r->user()),403);
+        abort_unless(Unit::allowed($r->user()), 403);
+        if ($r->user()->role === 'orang_tua') {
+            abort_unless($t === 'sandi' || ($t === 'bayar' && $r->input('metode') === 'Transfer'), 403);
+        }
         if ($r->user()->role === 'yayasan' && $t !== 'sandi') {
             abort(403);
         }
@@ -140,8 +152,10 @@ class Campus extends Controller
         abort_unless($r->user()->aktif === 'Ya', 403);
         $file = null;
         try {
-            if ($t === 'bayar' && $r->input('metode')==='Transfer') {
-                L::requireAdmin();
+            if ($t === 'bayar' && $r->input('metode') === 'Transfer') {
+                if ($role !== 'orang_tua') {
+                    L::requireAdmin();
+                }
                 $r->validate(['bukti' => 'required|file|mimes:jpg,jpeg,png,pdf|max:3072', 'rekening_id' => ['required', 'integer', Rule::exists('rekening', 'id')->where('unit_id', Unit::id())], 'referensi' => 'required|string|max:100']);
                 $file = $r->file('bukti')->store('bukti', 'local');
                 L::check($file, 'Gagal menyimpan bukti.');
@@ -185,11 +199,11 @@ class Campus extends Controller
                         L::fines();
                         break;
                     case 'bayar':
-                        $d = $r->validate(['nilai' => 'required|array|max:100', 'nilai.*' => 'nullable|integer|min:0|max:999999999999', 'request_key' => 'required|uuid', 'diterima' => ($file===null ? 'required' : 'nullable').'|integer|min:0|max:9999999999999', 'referensi' => 'nullable|string|max:100', 'rekening_id' => 'nullable|integer']);
+                        $d = $r->validate(['nilai' => 'required|array|max:100', 'nilai.*' => 'nullable|integer|min:0|max:999999999999', 'request_key' => 'required|uuid', 'diterima' => ($file === null ? 'required' : 'nullable').'|integer|min:0|max:9999999999999', 'referensi' => 'nullable|string|max:100', 'rekening_id' => 'nullable|integer']);
                         $pid = L::pay($d, $file);
                         $p = Unit::table('pembayaran')->find($pid);
 
-                        return $p->nomor.($file===null ? ' • Kembalian Rp '.number_format($p->kembali, 0, ',', '.') : ' • Menunggu verifikasi');
+                        return $p->nomor.($file === null ? ' • Kembalian Rp '.number_format($p->kembali, 0, ',', '.') : ' • Menunggu verifikasi');
                     case 'kas':
                         L::requireAdmin();
                         L::open();
@@ -253,7 +267,7 @@ class Campus extends Controller
             throw $e;
         }
 
-        return redirect($t === 'simpan' ? '/m/'.$r->modul : ($t === 'bayar' ? '/m/pembayaran' : url()->previous()))->with('ok', $message);
+        return redirect($t === 'simpan' ? '/m/'.$r->modul : ($t === 'bayar' && $role === 'admin' ? '/m/pembayaran' : url()->previous()))->with('ok', $message);
     }
 
     public function document($kind, $id)
@@ -267,7 +281,12 @@ class Campus extends Controller
             return Storage::disk('local')->download($p->bukti);
         }
         $t = $kind === 'slip' ? 'slip' : 'pembayaran';
-        $v = C::scope($t)->find($id);
+        if (auth()->user()->role === 'orang_tua') {
+            abort_unless($kind === 'kuitansi', 403);
+            $v = Unit::table('pembayaran')->whereIn('mahasiswa_id', Unit::children())->find($id);
+        } else {
+            $v = C::scope($t)->find($id);
+        }
         abort_unless($v && $v->status === ($t === 'slip' ? 'Dibayar' : 'Sah'), 404);
         $qr = null;
         $title = 'Slip gaji';

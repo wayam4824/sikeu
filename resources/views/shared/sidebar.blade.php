@@ -2,6 +2,8 @@
 <div class="row"><x-brand/><span class="grow"></span><button class="bare mobile" data-menu aria-label="Tutup menu"><x-i n="x"/></button></div>
 <nav><small>Menu utama</small>
 <a href="/" class="nav {{ $home?'on':'' }}"><x-i n="layout-dashboard"/>Dashboard</a>
+<a href="/keluarga" class="nav {{ $t==='keluarga'?'on':'' }}"><x-i n="users-round"/>Orang tua</a>
+@if(\App\Unit::id()===3)<a href="/penerimaan-sd" class="nav {{ $t==='penerimaan'?'on':'' }}"><x-i n="receipt-text"/>Penerimaan SD</a>@endif
 @foreach($groups as $group=>$items)
 @php($links=collect($items)->filter(fn($k)=>isset(\App\Reports::LIST[$k])?\App\Reports::permitted($k):\App\Catalog::can($k)))
 @if($links->count())

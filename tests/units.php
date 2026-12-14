@@ -127,3 +127,6 @@ ok(!array_key_exists('kampus:wa', Artisan::all()), 'Tidak ada perintah pengirima
 ok(!isset(\App\Catalog::TABLES['kontak_wa']), 'Tidak ada menu kontak WA');
 ok(!collect(app('router')->getRoutes())->contains(fn($route)=>$route->uri()==='pengingat-wa'), 'Rute pengingat dihapus');
 ok(str_contains(Artisan::output() ?? '', 'kampus:proses') || array_key_exists('kampus:proses',Artisan::all()), 'Proses tagihan tetap tersedia');
+
+define('FINTRAYA_ISOLATED_TEST',true);
+require __DIR__.'/check-school.php';
