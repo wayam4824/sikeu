@@ -29,7 +29,7 @@ class SignIn extends Controller
             $code = (string) random_int(100000, 999999);
             $r->session()->regenerate();
             $r->session()->put('challenge', ['id' => $user->id, 'hash' => Hash::make($code), 'expires' => time() + 300, 'attempts' => 0, 'version' => sha1($user->password)]);
-            Mail::raw("Kode masuk SIKEU Anda $code. Berlaku 5 menit. Jangan bagikan kode ini.", fn ($m) => $m->to($user->email)->subject('Kode masuk SIKEU'));
+            Mail::raw("Kode masuk Fintraya Anda $code. Berlaku 5 menit. Jangan bagikan kode ini.", fn ($m) => $m->to($user->email)->subject('Kode masuk Fintraya'));
 
             return redirect('/otp');
         }

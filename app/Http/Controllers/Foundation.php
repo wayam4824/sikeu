@@ -62,7 +62,7 @@ class Foundation extends Controller
         $desc = 'Transaksi sah dan gaji dibayar pada '.$period.'. Sisa dan tunggakan mencakup semua periode per '.$today.'. Tunggakan termasuk dalam sisa tagihan.';
         $filename = "Yayasan-$year-".($month ?: 'tahun').'-'.($selected ? Unit::NAMES[$selected] : 'semua');
         if ($r->export === 'xlsx') {
-            $lines = collect([['Laporan yayasan', $scope, $period], [$desc], array_keys($total)]);
+            $lines = collect([['Fintraya · Laporan yayasan', $scope, $period], [$desc], array_keys($total)]);
             foreach ($rows as $row) {
                 $lines->push(array_values($row));
             }

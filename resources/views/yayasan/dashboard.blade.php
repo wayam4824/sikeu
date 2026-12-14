@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIKEU · {{ $navigation[$tab][0] }}</title><link rel="stylesheet" href="/campus.css"><link rel="stylesheet" href="/ui/style.css"><link rel="stylesheet" href="/ui/yayasan.css"><script defer src="/ui/chart.js"></script><script defer src="/ui/yayasan.js"></script><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
+<title>Fintraya · {{ $navigation[$tab][0] }}</title><link rel="stylesheet" href="/campus.css"><link rel="stylesheet" href="/ui/style.css"><link rel="stylesheet" href="/ui/yayasan.css"><script defer src="/ui/chart.js"></script><script defer src="/ui/yayasan.js"></script><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
 <body class="foundation">
 <header><x-brand/><span class="badge">Yayasan</span><span class="grow"></span><span class="desktop">{{ $u->name }}</span>
 <button class="ghost" onclick="document.querySelector('#account').showModal()" aria-label="Ubah sandi"><x-i n="key-round"/></button>
@@ -63,5 +63,5 @@ $timed=in_array($tab,['ringkasan','laporan','gaji','penerimaan']);
 @if($pager->nextPageUrl())<a href="{{ $pager->nextPageUrl() }}">Berikutnya →</a>@endif</div>@endif
 </section>
 @endif
-<footer>SIKEU · Laporan operasional yayasan</footer></div></main>
+<footer>Fintraya - Financial Information System Triatma Surya Jaya</footer></div></main>
 <script id="data" type="application/json">{!! json_encode(compact('axis','in','out'),JSON_HEX_TAG) !!}</script></body></html>

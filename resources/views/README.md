@@ -1,4 +1,4 @@
-# Tampilan SIKEU
+# Tampilan Fintraya
 
 - yayasan memuat dashboard laporan, cetak dan formulir lima peran.
 - admin memuat menu dan halaman bersama untuk Admin TK, Admin SD, Admin SMK dan Admin Kampus. Data mengikuti unit akun.

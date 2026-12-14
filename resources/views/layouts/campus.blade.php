@@ -24,7 +24,7 @@ if($payCount)$alerts['/m/penggajian']="$payCount periode gaji perlu ditinjau";
 }
 $initials=collect(explode(' ',$u->name))->take(2)->map(fn($v)=>mb_strtoupper(mb_substr($v,0,1)))->implode('');
 @endphp
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $title }} · SIKEU</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $title }} · Fintraya</title>
 <link href="/campus.css?v=3" rel="stylesheet"><link href="/ui/style.css" rel="stylesheet">
 @if($home)<script defer src="/ui/chart.js"></script><script defer src="/ui/charts.js"></script>@endif<link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
 <body>
@@ -47,5 +47,5 @@ $initials=collect(explode(' ',$u->name))->take(2)->map(fn($v)=>mb_strtoupper(mb_
 @else
     @include($role.'.'.$t)
 @endif
-<footer>SIKEU &nbsp; / &nbsp; Karanita Tech</footer></div></main>
+<footer>Fintraya - Financial Information System Triatma Surya Jaya · Karanita Tech</footer></div></main>
 <script src="/campus.js?v=3"></script><script src="/ui/app.js"></script></body></html>

@@ -21,4 +21,4 @@
 <p>Bruto Rp {{ number_format($v->bruto,0,',','.') }} · Potongan Rp {{ number_format($v->potongan,0,',','.') }}</p>
 <h2>Gaji bersih Rp {{ number_format($v->neto,0,',','.') }}</h2>
 @endif
-<p><small>SIKEU · Dicetak {{ now()->format('d/m/Y H:i') }} WITA</small></p></body></html>
+<p><small>Fintraya - Financial Information System Triatma Surya Jaya · Dicetak {{ now()->format('d/m/Y H:i') }} WITA</small></p></body></html>

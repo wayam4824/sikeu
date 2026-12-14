@@ -70,7 +70,7 @@ class Reports
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->render();
 
-        return response($pdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$name.'.pdf"', 'Cache-Control' => 'private, no-store']);
+        return response($pdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="Fintraya-'.$name.'.pdf"', 'Cache-Control' => 'private, no-store']);
     }
 
     public static function xlsx($name, $rows, $header = true)
@@ -85,6 +85,6 @@ class Reports
                 $w->addRow(Row::fromValues(array_values($line)));
             }
             $w->close();
-        }, $name.'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+        }, 'Fintraya-'.$name.'.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 }

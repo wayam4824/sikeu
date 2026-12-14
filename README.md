@@ -1,6 +1,10 @@
-# SIKEU Yayasan • Edisi Glass
+# Fintraya - Financial Information System Triatma Surya Jaya
 
-## Pembaruan dari SIKEU-5-Peran
+## Pembaruan nama untuk instalasi yang sudah berjalan
+
+Gunakan APP_NAME=Fintraya pada .env atau Variables web dan scheduler Railway. Pertahankan APP_KEY, DB_DATABASE, koneksi database, domain, volume, nama service dan repo yang sudah digunakan. Nama folder dan service dalam contoh hanya untuk instalasi baru. Tidak perlu impor SQL, seeding atau migrasi untuk mengganti nama. Setelah mengganti kode, jalankan php artisan optimize:clear di Laragon atau deploy ulang di Railway. Login kembali bila sesi berubah.
+
+## Pembaruan dari versi lima peran
 
 Cadangkan aplikasi dan data. Ganti kode dengan versi ini, pertahankan .env, APP_KEY, database dan berkas storage/app. Jalankan php artisan optimize:clear. Tidak ada perubahan skema dari versi lima peran. Jangan menjalankan demo.php atau migrate:fresh untuk pembaruan. Bila tampilan lama tersimpan di browser, tekan Ctrl+F5.
 
@@ -50,9 +54,9 @@ Pakai folder baru. Akun yayasan@demo.test membuka laporan gabungan. Admin unit m
 
 Gunakan PHP 8.3 atau 8.4 dengan mbstring, fileinfo, openssl, PDO, pdo_sqlite, pdo_mysql, dom, xml, xmlreader, xmlwriter, zip, gd dan tokenizer. Cek dengan php -v, php --ini dan php -m dari Terminal Laragon. Setelah mengganti PHP, buka terminal baru.
 
-Ekstrak sehingga artisan ada di C:\laragon\www\sikeu. Dari Terminal Laragon dalam mode CMD jalankan
+Ekstrak sehingga artisan ada di C:\laragon\www\fintraya. Dari Terminal Laragon dalam mode CMD jalankan
 
-    cd /d C:\laragon\www\sikeu
+    cd /d C:\laragon\www\fintraya
     DEMO-LARAGON.bat
 
 Atau jalankan dua perintah ini satu per satu pada hasil ekstraksi baru
@@ -68,7 +72,7 @@ Demo memakai SQLite lokal dengan data sintetis dan tidak memerlukan koneksi bank
 
 Buat database kosong lewat HeidiSQL, phpMyAdmin atau klien MySQL.
 
-    CREATE DATABASE sikeu CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE DATABASE fintraya CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 Di folder hasil ekstraksi baru jalankan dari CMD
 
@@ -79,7 +83,7 @@ Buka .env lalu sesuaikan nilai berikut dengan koneksi lokal.
     DB_CONNECTION=mysql
     DB_HOST=127.0.0.1
     DB_PORT=3306
-    DB_DATABASE=sikeu
+    DB_DATABASE=fintraya
     DB_USERNAME=root
     DB_PASSWORD=
     APP_URL=http://127.0.0.1:8000

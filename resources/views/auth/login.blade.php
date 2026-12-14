@@ -1,6 +1,7 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIKEU · Portal Yayasan</title><link rel="stylesheet" href="/ui/portal.css"><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fintraya - Financial Information System Triatma Surya Jaya</title><link rel="stylesheet" href="/ui/portal.css"><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
 <body class="gate"><main class="portal"><section class="intro"><x-brand/>
-<h1>Keuangan pendidikan<br><span>dalam satu portal.</span></h1>
+<h1>Financial Information System<br><span>Triatma Surya Jaya</span></h1>
+<p class="mobile-title">Financial Information System<br>Triatma Surya Jaya</p>
 <div class="tags"><span>TK</span><span>SD</span><span>SMK</span><span>Kampus</span></div>
 @include('auth.art')
 </section>
