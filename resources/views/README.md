@@ -1,7 +1,7 @@
 # Tampilan Fintraya
 
-- yayasan memuat dashboard laporan, cetak dan formulir lima peran.
-- orang_tua memuat portal anak, bukti transfer, riwayat dan unduh kuitansi.
-- admin memuat menu dan halaman bersama untuk Admin TK, Admin SD, Admin SMK dan Admin Kampus. Data mengikuti unit akun.
-- shared memuat komponen yang digunakan kembali. layouts memuat kerangka halaman.
-- auth memuat login. documents memuat cetak dokumen.
+- admin memuat dashboard, Master Data, penagihan, transaksi, penggajian dan laporan unit.
+- yayasan memuat dashboard yayasan dan ringkasan terbatas untuk Pimpinan Unit.
+- receipts dipakai untuk pencatatan, laporan penerimaan, unit dan akun tujuh peran.
+- orang_tua dipakai untuk portal keluarga dan siswa. Akses mengikuti profil terhubung.
+- shared, layouts dan components menyimpan bagian tampilan bersama.

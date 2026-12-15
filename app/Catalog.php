@@ -27,9 +27,9 @@ class Catalog
         'koreksi' => ['Pembatalan & refund', 'admin', 'admin', 'pembayaran_id:@pembayaran jenis:Pembatalan,Refund alasan referensi status:!text pembuat_id:!@users pemeriksa_id:!?@users'],
         'mutasi' => ['Mutasi bank', 'admin', 'admin', 'rekening_id:@rekening tanggal:date referensi nominal:positive pembayaran_id:!?@pembayaran'],
         'skala' => ['Skala gaji', 'admin', 'admin', 'jabatan golongan kategori gaji_pokok:positive'],
-        'pegawai' => ['Data pegawai', 'admin', 'admin', 'nip nama unit jabatan golongan kategori rekening masuk:date keluar:?date gaji_pokok:money'],
+        'pegawai' => ['Penerima gaji', 'admin', 'admin', 'nip nama unit jabatan golongan kategori rekening masuk:date keluar:?date gaji_pokok:money'],
         'komponen' => ['Komponen gaji', 'admin', 'admin', 'pegawai_id:@pegawai nama jenis:Tunjangan,Honor,Lembur,Insentif,Potongan,Pajak,BPJS,Pinjaman basis:Tetap,Hadir,Absen,Terlambat,Volume tarif:money volume:int bulan:?month'],
-        'absensi' => ['Rekap absensi', 'admin', 'admin', 'pegawai_id:@pegawai bulan:month hadir:int absen:int terlambat:int'],
+        'absensi' => ['Kehadiran untuk gaji', 'admin', 'admin', 'pegawai_id:@pegawai bulan:month hadir:int absen:int terlambat:int'],
         'penggajian' => ['Periode gaji', '', 'admin', 'bulan bruto:money potongan:money neto:money status pembuat_id:@users pemeriksa_id:?@users penyetuju_id:?@users tanggal:?date referensi:?text catatan:?text'],
         'slip' => ['Slip gaji', '', 'admin', 'penggajian_id:@penggajian pegawai_id:@pegawai bulan nama unit jabatan kategori bruto:money potongan:money neto:money rincian:json status'],
         'tutup' => ['Tutup periode', '', 'admin', 'bulan petugas_id:@users'],
@@ -50,15 +50,21 @@ class Catalog
     public static function can($t, $write = false, $role = null)
     {
         $r = $role ?? auth()->user()->role;
-        if($r!=='admin'||$t==='wali'||!isset(self::TABLES[$t]))return false;
-        return !$write || self::TABLES[$t][1]!=='';
+        if ($r !== 'admin' || $t === 'wali' || ! isset(self::TABLES[$t])) {
+            return false;
+        }
+
+        return ! $write || self::TABLES[$t][1] !== '';
     }
 
     public static function scope($t)
     {
-        abort_unless(self::can($t),403);
-        $q=Unit::table($t);
-        if($t==='users')$q->where('role','admin');
+        abort_unless(self::can($t), 403);
+        $q = Unit::table($t);
+        if ($t === 'users') {
+            $q->where('role', 'admin');
+        }
+
         return $q;
     }
 

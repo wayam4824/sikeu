@@ -17,7 +17,7 @@
 <td>#{{ $o->id }}</td><td>@include('shared.actions')</td>
 @foreach($fields as $k=>$type)
 <td>
-@if($k==='role')Admin {{ \App\Unit::name() }}
+@if($k==='role')Master Data · {{ \App\Unit::name() }}
 @elseif($k==='status')<span class="chip {{ in_array($o->$k,['Sah','Lunas','Aktif','Dibayar','Disetujui'])?'green':'' }}">{{ $o->$k }}</span>
 @elseif($type==='json')<details><summary>Detail</summary><pre>{{ json_encode(json_decode($o->$k),JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre></details>
 @elseif(str_contains($type,'@')){{ \App\Catalog::ref(ltrim($type,'!?@'),$o->$k) }}

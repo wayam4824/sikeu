@@ -4,6 +4,7 @@ use App\Ledger;
 use App\Unit;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('kampus:admin {email} {--unit=kampus}', function () {
     $kode = strtolower($this->option('unit'));
@@ -42,3 +43,5 @@ Artisan::command('kampus:proses', function () {
 
     return $errors ? 1 : 0;
 });
+
+Schedule::command('kampus:proses')->dailyAt('00:10')->withoutOverlapping();

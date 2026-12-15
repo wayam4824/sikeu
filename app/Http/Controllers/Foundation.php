@@ -13,12 +13,19 @@ class Foundation extends Controller
     public function index(Request $r)
     {
         $u = $r->user();
-        abort_unless($u->aktif === 'Ya' && $u->role === 'yayasan' && $u->unit_id === null, 403);
-        $r->validate(['unit' => 'nullable|integer|in:1,2,3,4', 'tahun' => 'nullable|integer|between:1900,2200', 'bulan' => 'nullable|integer|between:1,12', 'export' => 'nullable|in:xlsx,pdf']);
+        abort_unless(Unit::allowed($u) && in_array($u->role, ['yayasan', 'pimpinan_yayasan', 'pimpinan_unit'], true), 403);
+        $r->validate(['unit' => 'nullable|integer|exists:units,id', 'tahun' => 'nullable|integer|between:1900,2200', 'bulan' => 'nullable|integer|between:1,12', 'export' => 'nullable|in:xlsx,pdf']);
         $year = $r->integer('tahun') ?: today()->year;
         $month = $r->integer('bulan');
         $selected = $r->integer('unit');
-        $units = collect([2 => 'TK', 3 => 'SD', 4 => 'SMK', 1 => 'Kampus'])->filter(fn ($v, $k) => ! $selected || $k === $selected);
+        $directory = Unit::names();
+        if ($u->role === 'pimpinan_unit') {
+            abort_if($selected && $selected !== Unit::id(), 403);
+            $selected = Unit::id();
+            $directory = [$selected => $directory[$selected]];
+        }
+        abort_if($selected && ! isset($directory[$selected]), 404);
+        $units = collect($directory)->filter(fn ($v, $k) => ! $selected || $k === $selected);
         $start = Carbon::create($year, $month ?: 1, 1)->startOfDay();
         $end = $month ? $start->copy()->endOfMonth() : $start->copy()->endOfYear();
         $range = [$start->toDateString(), $end->toDateString()];
@@ -57,10 +64,10 @@ class Foundation extends Controller
         foreach (array_slice(array_keys($rows->first()), 1) as $k) {
             $total[$k] = $rows->sum($k);
         }
-        $scope = $selected ? Unit::NAMES[$selected] : 'Semua unit';
+        $scope = $selected ? $directory[$selected] : 'Semua unit';
         $today = now()->format('d/m/Y');
         $desc = 'Transaksi sah dan gaji dibayar pada '.$period.'. Sisa dan tunggakan mencakup semua periode per '.$today.'. Tunggakan termasuk dalam sisa tagihan.';
-        $filename = "Yayasan-$year-".($month ?: 'tahun').'-'.($selected ? Unit::NAMES[$selected] : 'semua');
+        $filename = "Yayasan-$year-".($month ?: 'tahun').'-'.($selected ? 'unit-'.$selected : 'semua');
         if ($r->export === 'xlsx') {
             $lines = collect([['Fintraya · Laporan yayasan', $scope, $period], [$desc], array_keys($total)]);
             foreach ($rows as $row) {
@@ -78,7 +85,7 @@ class Foundation extends Controller
             return Reports::xlsx($filename, $lines, false);
         }
         $rp = fn ($amount) => 'Rp '.number_format($amount, 0, ',', '.');
-        $data = compact('u', 'rows', 'types', 'units', 'year', 'month', 'period', 'scope', 'selected', 'today', 'desc', 'rp', 'axis', 'in', 'out', 'total');
+        $data = compact('directory', 'u', 'rows', 'types', 'units', 'year', 'month', 'period', 'scope', 'selected', 'today', 'desc', 'rp', 'axis', 'in', 'out', 'total');
         if ($r->export === 'pdf') {
             return Reports::pdf($filename, view('yayasan.print', $data)->render(), true);
         }
@@ -93,6 +100,9 @@ class Foundation extends Controller
             'laporan' => ['Laporan', 'chart-column'],
             'akun' => ['Akun', 'users-round'],
         ];
+        if ($u->role !== 'yayasan') {
+            unset($navigation['akun']);
+        }
         abort_unless(is_string($tab) && isset($navigation[$tab]), 404);
         $ids = $units->keys()->all();
         $detail = collect();
@@ -101,10 +111,10 @@ class Foundation extends Controller
         $info = $scope.' · '.$period;
         if ($tab === 'unit') {
             $info = 'Kondisi operasional per '.$today;
-            $labels = ['Unit', 'Peserta aktif', 'Pegawai aktif', 'Transfer menunggu', 'Gaji belum selesai'];
+            $labels = ['Unit', 'Peserta aktif', 'Transfer menunggu', 'Gaji belum selesai'];
             foreach ($units as $id => $unit) {
                 $q = fn ($table) => DB::table($table)->where('unit_id', $id);
-                $detail[] = [$unit, $q('mahasiswa')->where('status', 'Aktif')->count(), $q('pegawai')->where('masuk', '<=', today()->toDateString())->where(fn ($p) => $p->whereNull('keluar')->orWhere('keluar', '>', today()->toDateString()))->count(), $q('pembayaran')->where('metode', 'Transfer')->where('status', 'Menunggu')->count(), $q('penggajian')->whereNotIn('status', ['Dibayar', 'Dibatalkan'])->count()];
+                $detail[] = [$unit, $q('mahasiswa')->where('status', 'Aktif')->count(), $q('pembayaran')->where('metode', 'Transfer')->where('status', 'Menunggu')->count(), $q('penggajian')->whereNotIn('status', ['Dibayar', 'Dibatalkan'])->count()];
             }
         }
         if ($tab === 'piutang') {
@@ -139,19 +149,19 @@ class Foundation extends Controller
             }
         }
         if ($tab === 'akun') {
-            $labels = ['Peran', 'Nama', 'Email', 'Status'];
-            $info = 'Akun yayasan, admin dan orang tua per unit';
-            $pager = DB::table('users')->where(function ($q) use ($ids, $selected) {
-                $q->where(fn ($a) => $a->whereIn('unit_id', $ids)->whereIn('role', ['admin', 'orang_tua']));
+            $labels = ['Unit', 'Peran', 'Nama', 'Email', 'Status'];
+            $info = 'Akun pengguna Fintraya';
+            $pager = DB::table('users')->whereIn('role', array_keys(Unit::ROLES))->where(function ($q) use ($ids, $selected) {
+                $q->whereIn('unit_id', $ids);
                 if (! $selected) {
-                    $q->orWhere(fn ($a) => $a->whereNull('unit_id')->where('role', 'yayasan'));
+                    $q->orWhereNull('unit_id');
                 }
             })->orderByDesc('id')->paginate(15, ['name', 'email', 'unit_id', 'aktif', 'role'])->withQueryString();
             foreach ($pager as $v) {
-                $detail[] = [$v->unit_id ? ($v->role === 'admin' ? 'Admin ' : 'Orang tua ').$units[$v->unit_id] : 'Yayasan', $v->name, $v->email, $v->aktif === 'Ya' ? 'Aktif' : 'Nonaktif'];
+                $detail[] = [$directory[$v->unit_id] ?? 'Yayasan', Unit::ROLES[$v->role], $v->name, $v->email, $v->aktif === 'Ya' ? 'Aktif' : 'Nonaktif'];
             }
         }
-        $data += compact('navigation','tab','info','labels','detail','pager');
+        $data += compact('navigation', 'tab', 'info', 'labels', 'detail', 'pager');
 
         return view('yayasan.dashboard',$data);
     }
