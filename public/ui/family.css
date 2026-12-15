@@ -16,3 +16,4 @@
 .fbanner .row{gap:8px 24px;display:flex;flex-wrap:wrap}
 .fbanner .row b{color:white}.family .fline>div:last-child{text-align:right}
 @media(max-width:540px){.family .fline>div:last-child{text-align:left}.family .fline{gap:0}.family .brand{width:auto;font-size:17px}.family .brand svg{width:29px}.family button{font-size:12px;padding:9px 13px}}
+.masterbar{margin-bottom:20px;padding:20px}.masterbar .row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.masterbar h2{margin:0}.masterbar .quick{margin-top:16px}.masterbar .quick a{font-size:13px}

@@ -1,11 +1,11 @@
 @php
 $groups = [
-    'Akademik' => ['mahasiswa', 'prodi', 'periode'],
-    'Penagihan' => ['tagihan', 'cicilan', 'keringanan', 'jadwal', 'jenis', 'tarif', 'beasiswa'],
-    'Transaksi' => ['pembayaran', 'mutasi', 'rekening', 'kas', 'alokasi', 'koreksi', 'tutup'],
-    'SDM & gaji' => ['penggajian', 'slip', 'pegawai', 'skala', 'absensi', 'komponen'],
+    'Master Data' => ['mahasiswa','prodi','periode','jenis','tarif','rekening','kampus'],
+    'Penagihan' => ['tagihan', 'cicilan', 'keringanan', 'jadwal','beasiswa'],
+    'Transaksi' => ['pembayaran', 'mutasi','kas', 'alokasi', 'koreksi', 'tutup'],
+    'Penggajian' => ['penggajian', 'slip', 'pegawai', 'skala', 'absensi', 'komponen'],
     'Laporan' => ['harian', 'mingguan', 'bulanan', 'tahunan', 'penerimaan-biaya', 'piutang', 'gaji', 'honor'],
-    'Sistem' => ['kampus', 'users', 'audit'],
+    'Sistem' => ['audit'],
 ];
 @endphp
 

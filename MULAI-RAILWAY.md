@@ -63,7 +63,7 @@ Pilih proyek dan environment production yang benar saat link. Daftarkan public k
     php artisan schedule:list
     exit
 
-Masuk sebagai Admin Yayasan dan buka Unit untuk menambah unit baru. Buka Pengguna untuk membuat akun per unit. Penerbitan terjadwal tetap dinonaktifkan.
+Masuk sebagai Admin Yayasan dan buka Unit untuk menambah unit baru. Buka Pengguna untuk membuat akun per unit. Cek jadwal tagihan dan denda lama sebelum mengaktifkan scheduler seperti petunjuk README.md.
 
 ## 7. Verifikasi dan pembaruan
 

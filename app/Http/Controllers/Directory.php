@@ -45,7 +45,7 @@ class Directory extends Controller
             return back()->withErrors(['Kode unit sudah dipakai.']);
         }
 
-        return redirect('/unit')->with('ok', 'Unit '.$d['nama'].' ditambahkan. Pilih Buat admin untuk memberi akses.');
+        return redirect('/unit')->with('ok', 'Unit '.$d['nama'].' ditambahkan. Pilih Buat akun Master Data untuk memberi akses.');
     }
 
     private function roles($central)
@@ -130,6 +130,6 @@ class Directory extends Controller
             return back()->withErrors(['Email atau hubungan sudah terdaftar.']);
         }
 
-        return back()->with('ok','Akses pengguna diperbarui.');
+        return back()->with('ok', 'Akses pengguna diperbarui.');
     }
 }

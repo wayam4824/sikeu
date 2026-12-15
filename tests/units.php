@@ -164,3 +164,34 @@ foreach(Unit::ROLES as $slug=>$label){
  blocked(fn()=>$directory->save($req7(['mode'=>'baru','role'=>'kasir_unit','unit_id'=>3,'name'=>'Salah','email'=>'unit.mismatch@demo.test','password'=>bin2hex(random_bytes(12))])),403,'Admin tidak bisa menambahkan kasir lintas unit');
  }
 }
+
+$campus=new \App\Http\Controllers\Campus;
+$payMonth=today()->subMonthsNoOverflow(2)->format('Y-m');
+masuk('admin.sd');
+$salaryId=DB::transaction(function() use($payMonth){
+ \App\Payroll::generate($payMonth);
+ $pid=Unit::table('penggajian')->where('bulan',$payMonth)->value('id');
+ \App\Payroll::step($pid,'Ajukan',null,null);
+ return $pid;
+});
+invalid(fn()=>\App\Payroll::step($salaryId,'Validasi',null,null),'Pembuat tidak bisa memvalidasi gajinya sendiri');
+masuk('admin2.sd');
+DB::transaction(fn()=>\App\Payroll::step($salaryId,'Validasi',null,null));
+masuk('admin3.sd');
+DB::transaction(fn()=>\App\Payroll::step($salaryId,'Setujui',null,null));
+DB::transaction(fn()=>\App\Payroll::step($salaryId,'Bayar','TEST',today()->toDateString()));
+$paidSlip=Unit::table('slip')->where('penggajian_id',$salaryId)->first();
+ok($paidSlip->status==='Dibayar'&&$paidSlip->neto>0,'Gaji dibayar dan slip aktif');
+masuk('admin.tk');
+blocked(fn()=>$campus->document('slip',$paidSlip->id),404,'Slip unit lain ditolak');
+foreach(['kasir_unit.7','siswa.7','orang_tua.7','pimpinan_unit.7'] as $email){
+ masuk($email);
+ blocked(fn()=>$campus->act($req7(['bulan'=>$payMonth]),'gaji'),403,'Akses hitung gaji ditolak '.$email);
+ blocked(fn()=>$campus->document('slip',$paidSlip->id),403,'Slip pribadi pegawai dilindungi '.$email);
+}
+masuk('pimpinan_unit.7');
+blocked(fn()=>reportData(3),403,'Pimpinan unit tidak bisa melihat ringkasan unit lain');
+ok(reportData()['rows']->count()===1,'Dashboard pimpinan terbatas pada satu unit');
+masuk('pimpinan_yayasan.7');
+ok(reportData()['rows']->count()===5,'Unit baru otomatis masuk dashboard pimpinan yayasan');
+blocked(fn()=>openTab('akun'),404,'Pengaturan pengguna khusus admin yayasan');

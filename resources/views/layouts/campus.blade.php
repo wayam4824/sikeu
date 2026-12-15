@@ -7,7 +7,7 @@ $name=fn($k)=>\App\Unit::text(['unit'=>'Bagian','nim'=>'NIM','nip'=>'NIP','role'
 $camp=\App\Unit::table('kampus')->value('nama');
 @endphp
 @php
-$icons=['Akademik'=>'graduation-cap','Penagihan'=>'receipt-text','Transaksi'=>'wallet','SDM & gaji'=>'users-round','Laporan'=>'chart-no-axes-combined','Sistem'=>'settings-2'];
+$icons=['Master Data'=>'graduation-cap','Penagihan'=>'receipt-text','Transaksi'=>'wallet','Penggajian'=>'users-round','Laporan'=>'chart-no-axes-combined','Sistem'=>'settings-2'];
 @endphp
 @php
 $canAdd=!$home&&!$report&&C::can($t,true)&&$t!=='kampus';

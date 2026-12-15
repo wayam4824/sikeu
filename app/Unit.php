@@ -9,7 +9,7 @@ final class Unit
 {
     const NAMES = [1 => 'Kampus', 2 => 'TK', 3 => 'SD', 4 => 'SMK'];
 
-    const ROLES = ['pimpinan_yayasan' => 'Pimpinan Yayasan', 'yayasan' => 'Admin Yayasan', 'pimpinan_unit' => 'Pimpinan Unit', 'admin' => 'Admin Unit', 'kasir_unit' => 'Kasir Unit', 'siswa' => 'Siswa/Mahasiswa', 'orang_tua' => 'Ortu Siswa'];
+    const ROLES = ['pimpinan_yayasan' => 'Pimpinan Yayasan', 'yayasan' => 'Admin Yayasan', 'pimpinan_unit' => 'Pimpinan Unit', 'admin' => 'Master Data', 'kasir_unit' => 'Kasir Unit', 'siswa' => 'Siswa/Mahasiswa', 'orang_tua' => 'Ortu Siswa'];
 
     const CENTRAL = ['pimpinan_yayasan', 'yayasan'];
 

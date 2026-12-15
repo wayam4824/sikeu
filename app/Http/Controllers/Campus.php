@@ -31,15 +31,21 @@ class Campus extends Controller
         }
         $r->validate(['dari' => 'nullable|date_format:Y-m-d', 'sampai' => 'nullable|date_format:Y-m-d', 'export' => 'nullable|in:xlsx,pdf']);
         $role = $u->role;
-        if ($role === 'orang_tua') {
-            abort_unless($r->is('/'), 403);
-
-            return app(Family::class)->portal($r);
+        if ($r->is('/')) {
+            if (in_array($role, Unit::PERSONAL, true)) {
+                return app(Family::class)->portal($r);
+            }
+            if (in_array($role, ['yayasan', 'pimpinan_yayasan', 'pimpinan_unit'], true)) {
+                return app(Foundation::class)->index($r);
+            }
+            if ($role === 'kasir_unit' || $r->hasAny(['pilih', 'cari'])) {
+                return app(Receipts::class)->index($r);
+            }
         }
-        if ($role === 'yayasan' && $t === 'home') {
-            return app(Foundation::class)->index($r);
+        abort_unless($role === 'admin', 403);
+        if ($t === 'users') {
+            return redirect('/pengguna');
         }
-        abort_unless(in_array($role, explode(',', C::ROLES), true), 403);
         $student = false;
         $report = isset(Reports::LIST[$t]);
         $home = $t === 'home';
@@ -107,7 +113,7 @@ class Campus extends Controller
                     $row = ['id' => $v->id];
                     foreach ($fields as $k => $type) {
                         if ($k === 'role') {
-                            $row[$k] = 'Admin '.Unit::name();
+                            $row[$k] = 'Master Data · '.Unit::name();
 
                             continue;
                         }
@@ -138,6 +144,12 @@ class Campus extends Controller
     public function act(Request $r, $t)
     {
         abort_unless(Unit::allowed($r->user()), 403);
+        if (! in_array($t, ['sandi', 'kas', 'bayar'], true)) {
+            L::requireAdmin();
+        }
+        if ($t === 'simpan') {
+            abort_unless(is_string($r->modul) && $r->modul !== 'users' && C::can($r->modul, true), 403);
+        }
         if (in_array($r->user()->role, Unit::PERSONAL, true)) {
             abort_unless($t === 'sandi' || ($t === 'bayar' && $r->input('metode') === 'Transfer'), 403);
         }
@@ -225,7 +237,7 @@ class Campus extends Controller
                         break;
                     case 'putusan':
                         L::requireAdmin();
-                        $r->validate(['modul' => 'required|in:pembayaran', 'aksi' => 'required|in:Terima,Tolak', 'catatan' => 'required_if:aksi,Tolak|nullable|string|max:200']);
+                        $r->validate(['modul' => 'required|in:pembayaran,koreksi,keringanan', 'aksi' => 'required|in:Terima,Tolak', 'catatan' => 'required_if:aksi,Tolak|nullable|string|max:200']);
                         L::decide($r->modul, $id, $r->aksi === 'Terima', $note);
                         break;
                     case 'gaji':
@@ -271,12 +283,15 @@ class Campus extends Controller
             throw $e;
         }
 
-        return back()->with('ok', $message);
+        return ($t === 'simpan' ? redirect('/m/'.$r->modul) : back())->with('ok', $message);
     }
 
     public function document($kind, $id)
     {
         abort_unless(auth()->user()->aktif === 'Ya', 403);
+        if ($kind === 'slip') {
+            L::requireAdmin();
+        }
         if ($kind === 'bukti') {
             L::requireAdmin();
             $p = Unit::table('pembayaran')->find($id);
@@ -288,6 +303,8 @@ class Campus extends Controller
         if (in_array(auth()->user()->role, Unit::PERSONAL, true)) {
             abort_unless($kind === 'kuitansi', 403);
             $v = Unit::table('pembayaran')->whereIn('mahasiswa_id', Unit::children())->find($id);
+        } elseif ($kind === 'slip') {
+            $v = Unit::table('slip')->find($id);
         } else {
             abort_unless(in_array(auth()->user()->role, ['admin', 'kasir_unit', 'pimpinan_unit'], true) && $kind === 'kuitansi', 403);
             $v = Unit::table('pembayaran')->find($id);

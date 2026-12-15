@@ -12,7 +12,7 @@ $kind=trim($type,'?');$value=$key==='password'?'':old($key,$edit->$key??null);
 @endphp
 <label>{{ ['name'=>'Nama','password'=>'Kata sandi','role'=>'Peran','akun_id'=>'Akun','tempo'=>'Jatuh tempo','terbit'=>'Tanggal terbit','cicilan'=>'Jumlah cicilan','toleransi'=>'Toleransi (hari)','bulan'=>'Bulan','tarif'=>'Tarif per satuan','persen'=>'Persentase (0–100)'][$key]??$name($key) }}{{ $required?' *':'' }}
 @if($key==='role')
-<input type="hidden" name="role" value="admin"><input readonly value="Admin {{ \App\Unit::name() }}">
+<input type="hidden" name="role" value="admin"><input readonly value="Master Data · {{ \App\Unit::name() }}">
 @elseif(str_starts_with($kind,'@'))
 @php
 $ref=substr($kind,1);

@@ -28,11 +28,13 @@ Route::middleware('auth')->group(function () {
 
         return redirect('/login');
     });
-    Route::get('/', [Receipts::class, 'index']);
+    Route::get('/', [Campus::class, 'page']);
+    Route::get('/m/{t}', [Campus::class, 'page'])->where('t', '[a-z-]+');
+    Route::get('/pencatatan', [Receipts::class, 'index']);
     Route::get('/laporan', [Receipts::class, 'report']);
     Route::post('/pencatatan', [Receipts::class, 'setup']);
-    Route::post('/aksi/{t}', [Campus::class, 'act'])->whereIn('t', ['bayar', 'kas', 'sandi', 'putusan']);
-    Route::get('/dokumen/{kind}/{id}', [Campus::class, 'document'])->whereIn('kind', ['kuitansi', 'bukti'])->whereNumber('id');
+    Route::post('/aksi/{t}', [Campus::class, 'act'])->whereIn('t', ['bayar', 'kas', 'sandi', 'putusan', 'simpan', 'impor', 'terbit', 'denda', 'gaji', 'tahap', 'tutup']);
+    Route::get('/dokumen/{kind}/{id}', [Campus::class, 'document'])->whereIn('kind', ['kuitansi', 'bukti', 'slip'])->whereNumber('id');
     Route::get('/penerimaan-sd', [School::class, 'index']);
     Route::post('/penerimaan-sd', [School::class, 'upload'])->middleware('throttle:15,1');
 });
