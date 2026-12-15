@@ -1,6 +1,6 @@
 # Fintraya Glass di Railway dari Windows dan Laragon
 
-Paket ini memakai PHP 8.3 atau 8.4. Panduan ini berlaku untuk paket Railway dan menggantikan instruksi demo di README. Gunakan satu web, satu MySQL dan satu scheduler untuk keempat unit. Jangan mengunggah arsip ZIP langsung ke repo.
+Gunakan PHP 8.3 atau 8.4, service web dan MySQL. Untuk versi penerimaan, ikuti README.md.
 
 ## 1. Persiapan
 
@@ -63,12 +63,7 @@ Pilih proyek dan environment production yang benar saat link. Daftarkan public k
     php artisan schedule:list
     exit
 
-Ganti email dengan alamat asli, masukkan sandi unik minimal 12 karakter. Masuk lalu buka Akun, Tambah Akun untuk Admin TK, SD, SMK dan Kampus. Admin tambahan di unit yang sama diperlukan untuk pemisahan persetujuan gaji.
-
-## 6. Scheduler tagihan dan denda
-
-Tambahkan service dari repo dan branch yang sama bernama fintraya-scheduler. Gunakan root yang sama. Salin variabel web termasuk APP_KEY dan referensi MySQL. Khusus APP_URL isikan URL lengkap web karena scheduler tidak memiliki domain. Kosongkan pre-deploy, domain publik, healthcheck dan Cron Schedule. Isi Custom Start Command dengan php artisan schedule:work. Gunakan satu replika aktif tanpa mode tidur. Scheduler memproses jadwal dan denda pukul 00.10 WITA. Jangan menjalankan scheduler kedua untuk database yang sama.
-
+Masuk sebagai Admin Yayasan dan buka Unit untuk menambah unit baru. Buka Pengguna untuk membuat akun per unit. Penerbitan terjadwal tetap dinonaktifkan.
 
 ## 7. Verifikasi dan pembaruan
 

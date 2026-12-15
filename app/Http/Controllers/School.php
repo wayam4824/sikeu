@@ -40,7 +40,7 @@ class School extends Controller
             if (! $commit) {
                 session(['sd.preview' => $key]);
 
-                return Family::panel('penerimaan', 'Periksa impor SD', $p + compact('year', 'day', 'history'));
+                return Receipts::screen('penerimaan', 'Periksa impor SD', $p + compact('year', 'day', 'history'));
             }
             L::check($p['ready'] && hash_equals((string) session('sd.preview'), $key), 'Berkas, opsi atau data telah berubah. Ulangi pratinjau.');
             $result = SchoolImport::save($p['ready'], $year, $day, $hash);
@@ -135,6 +135,6 @@ class School extends Controller
             return Reports::xlsx("SD-$mode-$year",collect($rows));
         }
 
-        return Family::panel('penerimaan','Penerimaan SD',compact('year','mode','classes','rows','summary','ids'));
+        return Receipts::screen('penerimaan','Penerimaan SD',compact('year','mode','classes','rows','summary','ids'));
     }
 }

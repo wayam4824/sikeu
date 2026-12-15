@@ -138,13 +138,13 @@ class Campus extends Controller
     public function act(Request $r, $t)
     {
         abort_unless(Unit::allowed($r->user()), 403);
-        if ($r->user()->role === 'orang_tua') {
+        if (in_array($r->user()->role, Unit::PERSONAL, true)) {
             abort_unless($t === 'sandi' || ($t === 'bayar' && $r->input('metode') === 'Transfer'), 403);
         }
-        if ($r->user()->role === 'yayasan' && $t !== 'sandi') {
+        if (in_array($r->user()->role, ['pimpinan_unit', 'pimpinan_yayasan', 'yayasan'], true) && $t !== 'sandi') {
             abort(403);
         }
-        if ($r->user()->role !== 'yayasan') {
+        if (! in_array($r->user()->role, Unit::CENTRAL, true)) {
             Unit::id();
         }
         $id = $r->integer('id');
@@ -152,9 +152,12 @@ class Campus extends Controller
         abort_unless($r->user()->aktif === 'Ya', 403);
         $file = null;
         try {
+            if ($t === 'bayar') {
+                $r->validate(['metode' => 'required|in:Tunai,Transfer']);
+            }
             if ($t === 'bayar' && $r->input('metode') === 'Transfer') {
-                if ($role !== 'orang_tua') {
-                    L::requireAdmin();
+                if (! in_array($role, Unit::PERSONAL, true)) {
+                    Unit::operator();
                 }
                 $r->validate(['bukti' => 'required|file|mimes:jpg,jpeg,png,pdf|max:3072', 'rekening_id' => ['required', 'integer', Rule::exists('rekening', 'id')->where('unit_id', Unit::id())], 'referensi' => 'required|string|max:100']);
                 $file = $r->file('bukti')->store('bukti', 'local');
@@ -205,7 +208,7 @@ class Campus extends Controller
 
                         return $p->nomor.($file === null ? ' • Kembalian Rp '.number_format($p->kembali, 0, ',', '.') : ' • Menunggu verifikasi');
                     case 'kas':
-                        L::requireAdmin();
+                        Unit::operator();
                         L::open();
                         L::lock('users', auth()->id());
                         $r->validate(['jumlah' => 'required|integer|min:0|max:999999999999', 'mode' => 'required|in:Buka,Tutup']);
@@ -221,7 +224,8 @@ class Campus extends Controller
                         C::log($r->mode, "kas#$id", ['jumlah' => $r->jumlah]);
                         break;
                     case 'putusan':
-                        $r->validate(['modul' => 'required|in:pembayaran,koreksi,keringanan', 'aksi' => 'required|in:Terima,Tolak', 'catatan' => 'required_if:aksi,Tolak|nullable|string|max:200']);
+                        L::requireAdmin();
+                        $r->validate(['modul' => 'required|in:pembayaran', 'aksi' => 'required|in:Terima,Tolak', 'catatan' => 'required_if:aksi,Tolak|nullable|string|max:200']);
                         L::decide($r->modul, $id, $r->aksi === 'Terima', $note);
                         break;
                     case 'gaji':
@@ -245,7 +249,7 @@ class Campus extends Controller
                         DB::table('sessions')->where('user_id', $r->user()->id)->delete();
                         $r->user()->update(['password' => $r->password]);
                         $r->session()->regenerate();
-                        if ($role !== 'yayasan') {
+                        if (! in_array($role, Unit::CENTRAL, true)) {
                             C::log('Ganti sandi', 'users#'.auth()->id());
                         }
                         break;
@@ -267,7 +271,7 @@ class Campus extends Controller
             throw $e;
         }
 
-        return redirect($t === 'simpan' ? '/m/'.$r->modul : ($t === 'bayar' && $role === 'admin' ? '/m/pembayaran' : url()->previous()))->with('ok', $message);
+        return back()->with('ok', $message);
     }
 
     public function document($kind, $id)
@@ -281,11 +285,12 @@ class Campus extends Controller
             return Storage::disk('local')->download($p->bukti);
         }
         $t = $kind === 'slip' ? 'slip' : 'pembayaran';
-        if (auth()->user()->role === 'orang_tua') {
+        if (in_array(auth()->user()->role, Unit::PERSONAL, true)) {
             abort_unless($kind === 'kuitansi', 403);
             $v = Unit::table('pembayaran')->whereIn('mahasiswa_id', Unit::children())->find($id);
         } else {
-            $v = C::scope($t)->find($id);
+            abort_unless(in_array(auth()->user()->role, ['admin', 'kasir_unit', 'pimpinan_unit'], true) && $kind === 'kuitansi', 403);
+            $v = Unit::table('pembayaran')->find($id);
         }
         abort_unless($v && $v->status === ($t === 'slip' ? 'Dibayar' : 'Sah'), 404);
         $qr = null;

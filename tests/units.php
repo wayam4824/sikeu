@@ -92,7 +92,7 @@ foreach ([null, 1, 2, 3, 4] as $id) {
     ok($data['total']['Penerimaan'] == $sum && array_sum($data['in']) == $sum, 'Total dan grafik '.($id ?? 'gabungan'));
 }
 masuk('admin.tk');
-ok(array_values(Unit::ACCESS)===['Yayasan','Admin TK','Admin SD','Admin SMK','Admin Kampus'],'Lima peran');
+ok(array_keys(Unit::ROLES)===['pimpinan_yayasan','yayasan','pimpinan_unit','admin','kasir_unit','siswa','orang_tua'],'Tujuh peran');
 $input=['name'=>'Uji','email'=>'uji@demo.test','password'=>'Kampus!Demo26','aktif'=>'Ya','unit_id'=>4];
 foreach(['yayasan','keuangan','sdm','akademik','auditor','kasir','pimpinan','pegawai','mahasiswa','wali'] as $role){
  invalid(fn()=>Master::save('users',$input+['role'=>$role]),"Tidak dapat membuat $role dari unit");
@@ -130,3 +130,37 @@ ok(str_contains(Artisan::output() ?? '', 'kampus:proses') || array_key_exists('k
 
 define('FINTRAYA_ISOLATED_TEST',true);
 require __DIR__.'/check-school.php';
+
+$directory = new \App\Http\Controllers\Directory;
+$req7 = function(array $data=[]){
+ $r=Request::create('/','POST',$data);
+ $r->setUserResolver(fn()=>Auth::user());
+ return $r;
+};
+masuk('yayasan');
+$unitForm=$req7(['kode'=>'SMP-TEST','nama'=>'Unit Uji']);
+$directory->createUnit($unitForm);
+$uid=DB::table('units')->where('kode','SMP-TEST')->value('id');
+ok(Unit::names()[$uid]==='Unit Uji','Unit baru tercantum dalam daftar dinamis');
+invalid(fn()=>$directory->createUnit($unitForm),'Kode ganda ditolak');
+$student=DB::table('mahasiswa')->where('unit_id',3)->whereNull('akun_id')->value('id');
+foreach(Unit::ROLES as $slug=>$label){
+ if($slug==='yayasan')continue;
+ masuk('yayasan');
+ $unit=in_array($slug,Unit::CENTRAL)?null:(in_array($slug,Unit::PERSONAL)?3:$uid);
+ $directory->save($req7(['mode'=>'baru','role'=>$slug,'unit_id'=>$unit,'anak'=>$student,'hubungan'=>'Wali','name'=>$label,'email'=>$slug.'.7@demo.test','password'=>bin2hex(random_bytes(12))]));
+ masuk($slug.'.7');
+ ok(Unit::allowed(Auth::user()),'Login '.$label);
+ blocked(fn()=>$directory->createUnit($unitForm),403,'Tambah unit ditolak untuk '.$label);
+ if(in_array($slug,Unit::PERSONAL)){
+ ok(Unit::children()->pluck('mahasiswa_id')->all()===[$student],'Profil terikat '.$label);
+ blocked(fn()=>(new \App\Http\Controllers\Receipts)->report($req7()),403,'Laporan umum ditolak '.$label);
+ }
+ if($unit===$uid){
+ ok(Unit::name()==='Unit Uji'&&!Unit::table('mahasiswa')->exists(),'Isolasi '.$label);
+ blocked(fn()=>(new \App\Http\Controllers\Receipts)->report($req7(['unit'=>3])),403,'Laporan lintas unit ditolak '.$label);
+ }
+ if($slug==='admin'){
+ blocked(fn()=>$directory->save($req7(['mode'=>'baru','role'=>'kasir_unit','unit_id'=>3,'name'=>'Salah','email'=>'unit.mismatch@demo.test','password'=>bin2hex(random_bytes(12))])),403,'Admin tidak bisa menambahkan kasir lintas unit');
+ }
+}

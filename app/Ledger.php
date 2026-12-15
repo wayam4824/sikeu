@@ -166,9 +166,9 @@ class Ledger
     public static function pay($data, $file = null)
     {
         $cash = $file === null;
-        $parent = auth()->user()->role === 'orang_tua';
+        $parent = in_array(auth()->user()->role, Unit::PERSONAL, true);
         if (! $parent || $cash) {
-            self::requireAdmin();
+            Unit::operator();
         }
         self::open();
         if (! $cash) {
@@ -181,7 +181,7 @@ class Ledger
         $student = null;
         foreach ($alloc as $id => $value) {
             self::check(is_numeric($id) && (string) (int) $id === (string) $id, 'ID tagihan tidak valid.');
-            $b = ($parent ? Unit::table('tagihan')->whereIn('mahasiswa_id', Unit::children()) : Catalog::scope('tagihan'))->lockForUpdate()->find($id);
+            $b = ($parent ? Unit::table('tagihan')->whereIn('mahasiswa_id', Unit::children()) : Unit::table('tagihan'))->lockForUpdate()->find($id);
             if ($parent) {
                 abort_unless($b, 403);
                 self::check(! Unit::table('alokasi')->where('tagihan_id', $id)->whereIn('pembayaran_id', Unit::table('pembayaran')->where('status', 'Menunggu')->select('id'))->lockForUpdate()->exists(), 'Bukti sebelumnya masih diperiksa.');

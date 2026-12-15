@@ -19,7 +19,7 @@
 </div>
 @else
 <div class="fcard noprint">
-<div class="row"><h2>Juli {{ $year }} – Juni {{ $year+1 }}</h2><span class="grow"></span><button class="ghost" data-open="imporSD">Impor Excel</button><a class="btn" href="/m/pembayaran">Catat pembayaran</a></div>
+<div class="row"><h2>Juli {{ $year }} – Juni {{ $year+1 }}</h2><span class="grow"></span><button class="ghost" data-open="imporSD">Impor Excel</button><a class="btn" href="/">Catat pembayaran</a></div>
 <form method="get" class="row">
 <label>Tahun awal<input type="number" name="tahun" min="2000" max="2099" value="{{ $year }}" required></label>
 <label>Kelas<select name="kelas"><option value="">Semua kelas</option>@foreach($classes as $id=>$nameClass)<option value="{{ $id }}" @selected(request('kelas')==$id)>{{ $nameClass }}</option>@endforeach</select></label>
@@ -33,7 +33,7 @@
 <p>Saldo awal + anggaran neto − pembayaran sah = sisa. Lewat tempo hanya menghitung cicilan yang sudah melewati tanggal jatuh tempo.</p>
 @if($mode==='tunggakan')<p>Kolom per komponen menunjukkan nominal lewat tempo. Kolom lainnya merangkum tagihan yang menunggak.</p>@endif
 @if($rows)<div class="fscroll"><table><thead><tr>@foreach(array_keys(reset($rows)) as $col)<th>{{ $col }}</th>@endforeach</tr></thead><tbody>
-@foreach($rows as $key=>$line)<tr>@foreach($line as $col=>$value)<td>@if($col==='Nama'&&$mode!=='jurnal')<a href="/m/pembayaran?pilih={{ $ids[$key] }}">{{ $value }}</a>@else{{ is_int($value)||is_float($value)?$num($value):$value }}@endif</td>@endforeach</tr>@endforeach
+@foreach($rows as $key=>$line)<tr>@foreach($line as $col=>$value)<td>@if($col==='Nama'&&$mode!=='jurnal')<a href="/?pilih={{ $ids[$key] }}">{{ $value }}</a>@else{{ is_int($value)||is_float($value)?$num($value):$value }}@endif</td>@endforeach</tr>@endforeach
 </tbody></table></div>@else<p>Belum ada data yang sesuai. Periksa pilihan tahun dan kelas.</p>@endif
 </div>
 <dialog id="imporSD"><div class="row"><h2>Impor awal SD</h2><span class="grow"></span><button class="ghost" data-close>Tutup</button></div>

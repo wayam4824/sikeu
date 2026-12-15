@@ -9,11 +9,29 @@ final class Unit
 {
     const NAMES = [1 => 'Kampus', 2 => 'TK', 3 => 'SD', 4 => 'SMK'];
 
-    const ACCESS = ['yayasan' => 'Yayasan', 'tk' => 'Admin TK', 'sd' => 'Admin SD', 'smk' => 'Admin SMK', 'kampus' => 'Admin Kampus'];
+    const ROLES = ['pimpinan_yayasan' => 'Pimpinan Yayasan', 'yayasan' => 'Admin Yayasan', 'pimpinan_unit' => 'Pimpinan Unit', 'admin' => 'Admin Unit', 'kasir_unit' => 'Kasir Unit', 'siswa' => 'Siswa/Mahasiswa', 'orang_tua' => 'Ortu Siswa'];
+
+    const CENTRAL = ['pimpinan_yayasan', 'yayasan'];
+
+    const PERSONAL = ['orang_tua', 'siswa'];
+
+    public static function names(): array
+    {
+        return DB::table('units as u')->join('kampus as k', 'k.unit_id', '=', 'u.id')->orderBy('u.id')->pluck('k.nama', 'u.id')->all();
+    }
 
     public static function allowed($u): bool
     {
-        return $u && $u->aktif === 'Ya' && (($u->role === 'yayasan' && $u->unit_id === null) || (in_array($u->role, ['admin', 'orang_tua'], true) && isset(self::NAMES[$u->unit_id])));
+        if (! $u || $u->aktif !== 'Ya' || ! isset(self::ROLES[$u->role])) {
+            return false;
+        }
+
+        return in_array($u->role, self::CENTRAL, true) ? $u->unit_id === null : isset(self::names()[$u->unit_id]);
+    }
+
+    public static function operator()
+    {
+        abort_unless(in_array(auth()->user()->role, ['admin', 'kasir_unit'], true) && self::id() > 0, 403);
     }
 
     private static ?int $job = null;
@@ -24,14 +42,14 @@ final class Unit
             return self::$job;
         }
         $u = auth()->user();
-        abort_unless($u && $u->aktif === 'Ya' && in_array($u->role, ['admin', 'orang_tua'], true) && isset(self::NAMES[$u->unit_id]), 403);
+        abort_unless(self::allowed($u) && $u->unit_id !== null, 403);
 
         return (int) $u->unit_id;
     }
 
     public static function run(int $id, callable $task): mixed
     {
-        if (! app()->runningInConsole() || ! isset(self::NAMES[$id])) {
+        if (! app()->runningInConsole() || ! isset(self::names()[$id])) {
             throw new \LogicException('Konteks unit tidak valid');
         }
         $old = self::$job;
@@ -52,6 +70,9 @@ final class Unit
 
     public static function children()
     {
+        if (auth()->user()->role === 'siswa') {
+            return self::table('mahasiswa')->where('akun_id', auth()->id())->select('id as mahasiswa_id');
+        }
         abort_unless(auth()->user()->role === 'orang_tua', 403);
 
         return self::table('wali')->where('akun_id', auth()->id())->select('mahasiswa_id');
@@ -59,7 +80,7 @@ final class Unit
 
     public static function name(): string
     {
-        return self::NAMES[self::id()];
+        return self::names()[self::id()];
     }
 
     public static function school(): bool

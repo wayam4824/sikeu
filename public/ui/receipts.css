@@ -1,0 +1,29 @@
+.desk .shell{width:min(1120px,94%);margin:auto}
+.desk .topline{background:#ffffffea;border-bottom:1px solid #cce5e6}
+.desk .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.desk .topline .row{padding:17px 0}
+.desk .brand{color:#0d3946}
+.desk .tabs{display:flex;gap:6px;background:#eef5f6;padding:4px;border-radius:14px;margin-left:24px}
+.desk .tabs a{color:#476075;padding:10px 17px;border-radius:11px}
+.desk .tabs .selected{background:#006f64;color:white}
+.desk .content{padding:32px 0 64px}
+.desk h1{font-size:clamp(24px,3vw,34px);margin:7px 0 0;letter-spacing:-.045em}
+.desk h2{margin:0;font-size:19px;letter-spacing:-.03em}
+.desk .content>.row small{color:#007565;font-size:11px;font-weight:800;letter-spacing:.11em}
+.desk .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:9px;max-height:260px;overflow:auto}
+.desk .choices a{background:#f1f8f8;border:1px solid #dbebed;padding:14px;border-radius:12px;color:#0b524e}
+.desk .choices a:hover{background:#d5f6eb}
+.desk small{display:block;margin-top:3px;color:#536d7a}
+.desk dialog{max-height:88dvh;width:min(500px,94vw);padding:24px;overflow:auto}
+.desk .dismiss{float:right}
+.desk label{margin:15px 0;display:block}
+.desk details{margin-top:18px;border-top:1px solid #dfebef;padding:14px 0}
+.desk summary{cursor:pointer;font-weight:700}
+.desk .bill{display:grid;grid-template-columns:1fr minmax(100px,180px) auto;gap:8px;align-items:center}
+.desk .fbanner .ghost{background:#fff;color:#095259}
+.desk .fline{gap:14px}.desk .fline>div{flex:1}
+.desk fieldset{padding:0;min-width:0}
+@media(max-width:680px){.desk .tabs{order:5;margin:0;flex:1 0 100%}.desk .tabs a{flex:1;text-align:center}.desk .row{gap:8px}.desk .brand{font-size:17px}.desk button,.desk .btn{padding:10px;font-size:12px}.desk .bill{grid-template-columns:1fr auto}.desk .bill>div{grid-column:1/-1}.desk .content{padding-top:20px}.desk .fline>div{flex:1 0 100%}.desk .fscroll{max-width:100%}}
+@media print{.desk .fbanner,.desk .fbanner p,.desk .fbanner b{color:black;background:white}.desk .shell{width:100%}.desk table{min-width:0;width:100%}.desk td,.desk th{white-space:normal;overflow-wrap:anywhere}.desk .fcard{padding:0;box-shadow:none;border:none}.desk .fscroll{overflow:visible;max-height:none}@page{size:landscape;margin:9mm}}
+.unitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(307px,100%),1fr));gap:16px}.unitgrid .fcard{margin:0;overflow-wrap:anywhere}.unitgrid h2{margin:22px 0}.roleBadge{display:inline-block;background:#e1f5ef;color:#026756;padding:6px 11px;font-size:12px;font-weight:700;border-radius:10px}.desk td dialog{white-space:normal;text-align:left}.desk dialog form{display:block}.desk .tabs{flex-wrap:wrap}
+@media(max-width:700px){.desk .tabs a{padding:10px 6px;font-size:12px}.desk .topline .ghost{max-width:45%;overflow:hidden;text-overflow:ellipsis}.desk .unitgrid{grid-template-columns:1fr}}
