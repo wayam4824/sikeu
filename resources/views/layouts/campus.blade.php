@@ -10,6 +10,7 @@ $camp=\App\Unit::table('kampus')->value('nama');
 $icons=['Master Data'=>'graduation-cap','Penagihan'=>'receipt-text','Transaksi'=>'wallet','Penggajian'=>'users-round','Laporan'=>'chart-no-axes-combined','Sistem'=>'settings-2'];
 @endphp
 @php
+$embedded=$embedded??false;
 $canAdd=!$home&&!$report&&C::can($t,true)&&$t!=='kampus';
 $alerts=[];
 if(C::can('pembayaran')){
@@ -26,13 +27,17 @@ $initials=collect(explode(' ',$u->name))->take(2)->map(fn($v)=>mb_strtoupper(mb_
 @endphp
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $title }} · Fintraya</title>
 <link href="/campus.css?v=3" rel="stylesheet"><link href="/ui/style.css" rel="stylesheet">
-@if($home)<script defer src="/ui/chart.js"></script><script defer src="/ui/charts.js"></script>@endif<link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script><link rel="stylesheet" href="/ui/family.css"></head>
+@if($home)<script defer src="/ui/chart.js"></script><script defer src="/ui/charts.js"></script>@endif<link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script><link rel="stylesheet" href="/ui/family.css"><link rel="stylesheet" href="/ui/receipts.css?v=4"></head>
 <body>
 <div class="shade" data-menu></div>
-@include($role.'.menu')
+@include('admin.menu')
 <main>
 @include('shared.header')
-<div class="wrap"><div class="row titlebar"><div><h1>{{ $home?'Dashboard':$title }}</h1><small>{{ $home?'Unit '.\App\Unit::name().' · '.$camp.' · '.$u->name:($report?'Laporan keuangan':$camp) }}</small></div><span class="grow"></span>
+<div class="wrap" id="workspace" data-user="{{ $u->id }}" data-role="{{ $role }}">
+@if($embedded)
+@include('receipts.panel')
+@else
+<div class="row titlebar"><div><h1>{{ $home?'Dashboard':$title }}</h1><small>{{ $home?'Unit '.\App\Unit::name().' · '.$camp.' · '.$u->name:($report?'Laporan keuangan':$camp) }}</small></div><span class="grow"></span>
 @if($home)<span class="date"><x-i n="calendar-days"/>{{ now()->locale('id')->translatedFormat('l, d F Y') }}</span>
 @elseif(!in_array($t,['keluarga','penerimaan']))
 <div class="row exports">@foreach(['xlsx'=>'Excel','pdf'=>'PDF'] as $fmt=>$label)<a class="btn ghost" href="{{ request()->fullUrlWithQuery(['export'=>$fmt]) }}"><x-i n="download"/>{{ $label }}</a>@endforeach<button class="ghost" onclick="print()">Cetak</button>
@@ -47,5 +52,6 @@ $initials=collect(explode(' ',$u->name))->take(2)->map(fn($v)=>mb_strtoupper(mb_
 @else
     @include($role.'.'.$t)
 @endif
+@endif
 <footer>Fintraya - Financial Information System Triatma Surya Jaya · Karanita Tech</footer></div></main>
-<script src="/campus.js?v=3"></script><script src="/ui/app.js"></script></body></html>
+<script src="/campus.js?v=4"></script><script src="/ui/app.js"></script><script src="/ui/workspace.js"></script></body></html>

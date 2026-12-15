@@ -27,3 +27,15 @@
 @media print{.desk .fbanner,.desk .fbanner p,.desk .fbanner b{color:black;background:white}.desk .shell{width:100%}.desk table{min-width:0;width:100%}.desk td,.desk th{white-space:normal;overflow-wrap:anywhere}.desk .fcard{padding:0;box-shadow:none;border:none}.desk .fscroll{overflow:visible;max-height:none}@page{size:landscape;margin:9mm}}
 .unitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(307px,100%),1fr));gap:16px}.unitgrid .fcard{margin:0;overflow-wrap:anywhere}.unitgrid h2{margin:22px 0}.roleBadge{display:inline-block;background:#e1f5ef;color:#026756;padding:6px 11px;font-size:12px;font-weight:700;border-radius:10px}.desk td dialog{white-space:normal;text-align:left}.desk dialog form{display:block}.desk .tabs{flex-wrap:wrap}
 @media(max-width:700px){.desk .tabs a{padding:10px 6px;font-size:12px}.desk .topline .ghost{max-width:45%;overflow:hidden;text-overflow:ellipsis}.desk .unitgrid{grid-template-columns:1fr}}
+#workspace[aria-busy=true]{opacity:.6;cursor:progress;pointer-events:none}
+.desk .titlebar{margin-bottom:20px}
+.desk .titlebar small{font-weight:750;color:#087769;letter-spacing:.08em}
+.desk .fcard:first-of-type{margin-top:0}
+.desk .choices a:focus-visible{outline:2px solid #007f72;outline-offset:-3px}
+.desk .choices a{transition:background .16s}
+.desk .row>label{min-width:0}
+.desk .fline,.desk .fcard{min-width:0;overflow-wrap:anywhere}
+@media(max-width:680px){.desk .row>label{flex-basis:100%}.desk .fline{flex-wrap:wrap}.desk .fcard{padding:16px}}
+@media print{.noprint,aside,header,.topnav{display:none!important}main{margin:0!important}}
+#sidebar nav a.nav.on,#sidebar nav a.nav.on:hover{background:#c8f4e9;color:#074e49}
+#sidebar nav a.nav.on .ico{color:#09635c}

@@ -1,5 +1,6 @@
 const active=document.querySelector('aside .on');
 if(active)active.scrollIntoView({block:'nearest'});
+function initPayment(){
 const pay=document.querySelector('#pay');
 if(pay){
  const format=n=>'Rp '+n.toLocaleString('id-ID');
@@ -14,6 +15,8 @@ if(pay){
  pay.addEventListener('submit',event=>{if(!confirm('Periksa kembali pembayaran. Lanjutkan?'))event.preventDefault()});
 }
 
+}
+initPayment();
 const addDay = document.getElementById('addDay');
 if(addDay) addDay.onclick=()=>{
  const count=document.getElementById('distance');

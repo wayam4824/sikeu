@@ -10,6 +10,23 @@ use Illuminate\Support\Facades\DB;
 
 class Foundation extends Controller
 {
+    public static function navigation($u): array
+    {
+        $navigation = [
+            'ringkasan' => ['Ringkasan', 'layout-dashboard'],
+            'unit' => ['Unit pendidikan', 'building-2'],
+            'penerimaan' => ['Penerimaan', 'wallet'],
+            'piutang' => ['Tunggakan', 'calendar-clock'],
+            'gaji' => ['Penggajian', 'banknote'],
+            'laporan' => ['Laporan', 'chart-column'],
+            'akun' => ['Akun', 'users-round'],
+        ];
+        if ($u->role !== 'yayasan') {
+            unset($navigation['akun']);
+        }
+        return $navigation;
+    }
+
     public function index(Request $r)
     {
         $u = $r->user();
@@ -91,18 +108,7 @@ class Foundation extends Controller
         }
 
         $tab = $r->input('halaman', 'ringkasan');
-        $navigation = [
-            'ringkasan' => ['Ringkasan', 'layout-dashboard'],
-            'unit' => ['Unit pendidikan', 'building-2'],
-            'penerimaan' => ['Penerimaan', 'wallet'],
-            'piutang' => ['Tunggakan', 'calendar-clock'],
-            'gaji' => ['Penggajian', 'banknote'],
-            'laporan' => ['Laporan', 'chart-column'],
-            'akun' => ['Akun', 'users-round'],
-        ];
-        if ($u->role !== 'yayasan') {
-            unset($navigation['akun']);
-        }
+        $navigation = self::navigation($u);
         abort_unless(is_string($tab) && isset($navigation[$tab]), 404);
         $ids = $units->keys()->all();
         $detail = collect();

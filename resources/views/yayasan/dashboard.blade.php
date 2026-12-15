@@ -1,5 +1,9 @@
+@php
+$embedded=$embedded??false;
+$navigation=App\Http\Controllers\Foundation::navigation($u);
+@endphp
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fintraya · {{ $navigation[$tab][0] }}</title><link rel="stylesheet" href="/campus.css"><link rel="stylesheet" href="/ui/style.css"><link rel="stylesheet" href="/ui/yayasan.css"><script defer src="/ui/chart.js"></script><script defer src="/ui/yayasan.js"></script><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script></head>
+<title>Fintraya · {{ $embedded?$title:$navigation[$tab][0] }}</title><link rel="stylesheet" href="/campus.css"><link rel="stylesheet" href="/ui/style.css"><link rel="stylesheet" href="/ui/yayasan.css"><script defer src="/ui/chart.js"></script><script defer src="/ui/yayasan.js"></script><link rel="stylesheet" href="/ui/glass.css"><script defer src="/ui/password.js"></script>@if($embedded)<link rel="stylesheet" href="/ui/family.css"><link rel="stylesheet" href="/ui/receipts.css?v=4">@endif</head>
 <body class="foundation">
 <header><x-brand/><span class="badge">{{ App\Unit::ROLES[$u->role] }}</span><span class="grow"></span><span class="desktop">{{ $u->name }}</span>
 <button class="ghost" onclick="document.querySelector('#account').showModal()" aria-label="Ubah sandi"><x-i n="key-round"/></button>
@@ -13,8 +17,11 @@ $timed=in_array($tab,['ringkasan','laporan','gaji','penerimaan']);
 @endphp
 <nav class="topnav" aria-label="Menu yayasan">@foreach($navigation as $key=>[$name,$icon])
 <a href="{{ $link($key) }}" @if($tab===$key) aria-current="page" @endif><x-i :n="$icon"/>{{ $name }}</a>
-@endforeach<a href="/laporan"><x-i n="receipt-text"/>Rekap penerimaan</a></nav>
+@endforeach<a href="/laporan" @if($tab==='rekap') aria-current="page" @endif><x-i n="receipt-text"/>Rekap penerimaan</a></nav>
 <main><div class="wrap">
+@if($embedded)
+@include('receipts.panel')
+@else
 <section class="hero"><div><div class="kicker"><span></span> {{ strtoupper(App\Unit::ROLES[$u->role]) }} &nbsp; / &nbsp; {{ strtoupper($scope) }}</div>
 <h1>{{ $tab==='ringkasan'?'Ringkasan keuangan':$navigation[$tab][0] }}</h1><p>{{ $info }}</p></div>
 <div class="row">
@@ -51,7 +58,7 @@ $timed=in_array($tab,['ringkasan','laporan','gaji','penerimaan']);
 @php($metric=match($tab){'penerimaan'=>'Penerimaan','piutang'=>'Menunggak','gaji'=>'Gaji bersih'})
 <div class="summaryline"><span>Total {{ strtolower($metric) }}</span><strong>{{ $rp($total[$metric]) }}</strong></div>
 @endif
-<section class="card latest"><div class="row"><h2>{{ $navigation[$tab][0] }}</h2><span class="grow"></span><small>{{ $pager?->total()??count($detail) }} baris</small></div>
+<section class="card latest"><div class="row"><h2>{{ $embedded?$title:$navigation[$tab][0] }}</h2><span class="grow"></span><small>{{ $pager?->total()??count($detail) }} baris</small></div>
 <div class="scroll"><table><thead><tr>@foreach($labels as $label)<th>{{ $label }}</th>@endforeach</tr></thead><tbody>
 @forelse($detail as $line)<tr>@foreach($line as $i=>$value)<td>
 @if($i===0&&$tab!=='akun')<a href="{{ $link('ringkasan',['unit'=>array_search($value,$directory)]) }}">{{ $value }} ↗</a>
@@ -64,5 +71,10 @@ $timed=in_array($tab,['ringkasan','laporan','gaji','penerimaan']);
 @if($pager->nextPageUrl())<a href="{{ $pager->nextPageUrl() }}">Berikutnya →</a>@endif</div>@endif
 </section>
 @endif
+@endif
 <footer>Fintraya - Financial Information System Triatma Surya Jaya</footer></div></main>
-<script id="data" type="application/json">{!! json_encode(compact('axis','in','out'),JSON_HEX_TAG) !!}</script></body></html>
+@if($embedded)
+<script src="/ui/workspace.js"></script>
+@else
+<script id="data"  type="application/json">{!! json_encode(compact('axis','in','out'),JSON_HEX_TAG) !!}</script>
+@endif</body></html>
